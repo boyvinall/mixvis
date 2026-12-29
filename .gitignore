@@ -1,0 +1,15 @@
+# Binaries
+/mixvis
+/bin/
+
+# Generated media outputs
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.flac
+*.mp3
+*.cue
+
+# OS / Editor
+.DS_Store
