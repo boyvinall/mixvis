@@ -6,10 +6,13 @@ import (
 	"log"
 	"math"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/urfave/cli/v3"
@@ -26,13 +29,17 @@ var version = "dev"
 
 // FrameJob carries one rendered frame through the Stage 1 -> Stage 2 -> Stage 3 pipeline.
 type FrameJob struct {
-	Index         int
-	TimeSec       float64
-	Audio         audio.FrameData
-	Track         config.Track
-	TrackAlpha    float64
-	WaveformStyle string
-	Pixels        *[]byte // Pooled width*height*4 RGBA buffer
+	Index              int
+	TimeSec            float64
+	Audio              audio.FrameData
+	Track              config.Track
+	TrackAlpha         float64
+	WaveformStyle      string
+	WaveformNextStyle  string
+	TransitionMode     string
+	TransitionProgress float64
+	InTransition       bool
+	Pixels             *[]byte // Pooled width*height*4 RGBA buffer
 }
 
 func init() {
@@ -48,9 +55,13 @@ func main() {
 
 func newApp() *cli.Command {
 	return &cli.Command{
-		Name:    "mixvis",
-		Usage:   "Render audio-reactive visual videos for DJ mixes",
-		Version: version,
+		Name:                  "mixvis",
+		Usage:                 "Render audio-reactive visual videos for DJ mixes",
+		Version:               version,
+		EnableShellCompletion: true,
+		ConfigureShellCompletionCommand: func(c *cli.Command) {
+			c.Hidden = false
+		},
 		Commands: []*cli.Command{
 			analyzeCommand(),
 		},
@@ -64,15 +75,17 @@ func newApp() *cli.Command {
 				Name:  "dry-run",
 				Usage: "validate config and print timeline summary without rendering",
 			},
-			&cli.Float64Flag{
+			&cli.DurationFlag{
 				Name:  "start",
-				Value: 0,
-				Usage: "preview start offset in seconds",
+				Usage: "preview start offset (e.g. 90s, 2m26s)",
 			},
-			&cli.Float64Flag{
+			&cli.DurationFlag{
 				Name:  "duration",
-				Value: 0,
-				Usage: "preview duration in seconds (0 = to the end)",
+				Usage: "preview duration (e.g. 15s, 1m; 0 = to the end)",
+			},
+			&cli.StringFlag{
+				Name:  "resolution",
+				Usage: "override output resolution as WxH (e.g. 320x240)",
 			},
 			&cli.StringFlag{
 				Name:  "codec",
@@ -80,8 +93,16 @@ func newApp() *cli.Command {
 				Usage: "video encoder codec (libx264, h264_videotoolbox, h264_nvenc)",
 			},
 			&cli.BoolFlag{
+				Name:  "fast",
+				Usage: "use fast preview encoding settings (ultrafast/lower quality, 128k audio, skip faststart)",
+			},
+			&cli.BoolFlag{
 				Name:  "pbo",
 				Usage: "use double-buffered OpenGL PBO async readback",
+			},
+			&cli.BoolFlag{
+				Name:  "preview",
+				Usage: "display a live OpenGL preview window instead of encoding a video file (Esc/Q to quit, Space to pause)",
 			},
 			&cli.BoolFlag{
 				Name:  "software-test",
@@ -91,10 +112,12 @@ func newApp() *cli.Command {
 		Action: func(ctx context.Context, cmd *cli.Command) error {
 			configPath := cmd.String("config")
 			dryRun := cmd.Bool("dry-run")
-			startSec := cmd.Float64("start")
-			duration := cmd.Float64("duration")
+			startSec := cmd.Duration("start").Seconds()
+			duration := cmd.Duration("duration").Seconds()
 			codec := cmd.String("codec")
+			fast := cmd.Bool("fast")
 			usePBO := cmd.Bool("pbo")
+			preview := cmd.Bool("preview")
 			softwareTest := cmd.Bool("software-test")
 
 			if startSec < 0 || duration < 0 {
@@ -106,16 +129,30 @@ func newApp() *cli.Command {
 				return fmt.Errorf("load config: %w", err)
 			}
 
+			if res := cmd.String("resolution"); res != "" {
+				w, h, err := parseResolution(res)
+				if err != nil {
+					return err
+				}
+				cfg.Mix.Width = w
+				cfg.Mix.Height = h
+			}
+
 			if dryRun {
 				printSummary(cfg)
 				return nil
 			}
 
-			if softwareTest {
-				return runSoftwareTest(cfg, startSec, duration, codec)
+			if preview {
+				return runPreview(cfg, startSec, duration)
 			}
 
-			return run(cfg, startSec, duration, codec, usePBO)
+			encOpts := encoder.Options{Codec: codec, Fast: fast}
+			if softwareTest {
+				return runSoftwareTest(cfg, startSec, duration, encOpts)
+			}
+
+			return run(cfg, startSec, duration, encOpts, usePBO)
 		},
 	}
 }
@@ -215,9 +252,16 @@ func defaultHintsPath(audioPath string) string {
 }
 
 func runAnalyze(audioPath, outPath string, fps int, opts timeline.BreakdownOptions) error {
-	frames, err := audio.Analyze(audioPath, fps)
+	fmt.Fprintf(os.Stderr, "[mixvis] Analyzing %s...\n", audioPath)
+	start := time.Now()
+	frames, hit, err := audio.AnalyzeCached(audioPath, fps)
 	if err != nil {
 		return fmt.Errorf("audio analysis: %w", err)
+	}
+	if hit {
+		fmt.Fprintf(os.Stderr, "[mixvis] Loaded cached audio analysis (%d frames, %s)\n", len(frames), time.Since(start).Round(time.Millisecond))
+	} else {
+		fmt.Fprintf(os.Stderr, "[mixvis] Audio analysis complete (%d frames, %s)\n", len(frames), time.Since(start).Round(time.Millisecond))
 	}
 	durSec := 0.0
 	if fps > 0 {
@@ -245,11 +289,37 @@ func runAnalyze(audioPath, outPath string, fps int, opts timeline.BreakdownOptio
 	return nil
 }
 
-func run(cfg *config.Config, startSec, duration float64, codec string, usePBO bool) error {
-	// Stage 0: Pre-analyze audio via ffmpeg -> f32le mono PCM -> per-frame FFT/waveform.
-	audioFrames, err := audio.Analyze(cfg.Mix.Audio, cfg.Mix.FPS)
+func analyzeWithStatus(audioPath string, fps int) ([]audio.FrameData, error) {
+	fmt.Fprintf(os.Stderr, "[mixvis] Analyzing audio (%s @ %d fps)...\n", filepath.Base(audioPath), fps)
+	start := time.Now()
+	audioFrames, hit, err := audio.AnalyzeCached(audioPath, fps)
 	if err != nil {
-		return fmt.Errorf("audio analysis: %w", err)
+		return nil, fmt.Errorf("audio analysis: %w", err)
+	}
+	elapsed := time.Since(start).Round(time.Millisecond)
+	if hit {
+		fmt.Fprintf(os.Stderr, "[mixvis] Loaded cached audio analysis (%d frames in %s)\n", len(audioFrames), elapsed)
+	} else {
+		fmt.Fprintf(os.Stderr, "[mixvis] Analyzed audio (%d frames in %s, cached)\n", len(audioFrames), elapsed)
+	}
+	return audioFrames, nil
+}
+
+func countUniqueShaders(tracks []config.Track) int {
+	seen := make(map[string]struct{}, len(tracks))
+	for _, tr := range tracks {
+		if tr.Shader != "" {
+			seen[tr.Shader] = struct{}{}
+		}
+	}
+	return len(seen)
+}
+
+func run(cfg *config.Config, startSec, duration float64, encOpts encoder.Options, usePBO bool) error {
+	// Stage 0: Pre-analyze audio via ffmpeg -> f32le mono PCM -> per-frame FFT/waveform.
+	audioFrames, err := analyzeWithStatus(cfg.Mix.Audio, cfg.Mix.FPS)
+	if err != nil {
+		return err
 	}
 	// Plan shader timeline across the full mix so preview slices match full renders.
 	visualTracks := timeline.BuildVisualTimeline(cfg, audioFrames)
@@ -259,21 +329,27 @@ func run(cfg *config.Config, startSec, duration float64, codec string, usePBO bo
 	frameBytes := cfg.Mix.Width * cfg.Mix.Height * 4
 
 	// Initialize hidden OpenGL context & compile all shaders referenced by the visual timeline.
+	fmt.Fprintf(os.Stderr, "[mixvis] Compiling %d shader(s)...\n", countUniqueShaders(visualTracks))
+	shaderStart := time.Now()
 	glRenderer, err := renderer.New(cfg.Mix.Width, cfg.Mix.Height, visualTracks)
 	if err != nil {
 		return fmt.Errorf("init renderer: %w", err)
 	}
+	fmt.Fprintf(os.Stderr, "[mixvis] Shaders ready (%s)\n", time.Since(shaderStart).Round(time.Millisecond))
 	glRenderer.SetVignette(*cfg.Visuals.Vignette)
 	defer glRenderer.Close()
 
 	// Initialize 2D overlay compositor & pre-render cached track cards.
+	fmt.Fprintf(os.Stderr, "[mixvis] Preparing overlay (%d track card(s))...\n", len(cfg.Tracks))
+	ovStart := time.Now()
 	ov, err := overlay.New(cfg.Mix.Width, cfg.Mix.Height, cfg.Overlay, cfg.Tracks)
 	if err != nil {
 		return fmt.Errorf("init overlay: %w", err)
 	}
+	fmt.Fprintf(os.Stderr, "[mixvis] Overlay ready (%s)\n", time.Since(ovStart).Round(time.Millisecond))
 
 	// Start ffmpeg video encoder & audio muxer subprocess.
-	enc, err := encoder.StartWithCodec(cfg.Mix.Audio, cfg.Mix.Output, cfg.Mix.Width, cfg.Mix.Height, cfg.Mix.FPS, startSec, duration, codec)
+	enc, err := encoder.StartWithOptions(cfg.Mix.Audio, cfg.Mix.Output, cfg.Mix.Width, cfg.Mix.Height, cfg.Mix.FPS, startSec, duration, encOpts)
 	if err != nil {
 		return fmt.Errorf("start encoder: %w", err)
 	}
@@ -312,7 +388,16 @@ func run(cfg *config.Config, startSec, duration float64, codec string, usePBO bo
 		defer wg.Done()
 		defer close(encodeCh)
 		for job := range shaderCh {
-			ov.CompositeWithStyle(*job.Pixels, job.Track, job.Audio, job.TrackAlpha, job.WaveformStyle)
+			if job.InTransition && job.WaveformNextStyle != "" && job.WaveformNextStyle != job.WaveformStyle {
+				ov.CompositeWithTransition(*job.Pixels, job.Track, job.Audio, job.TrackAlpha, overlay.WaveformTransition{
+					FromStyle: job.WaveformStyle,
+					ToStyle:   job.WaveformNextStyle,
+					Mode:      job.TransitionMode,
+					Progress:  job.TransitionProgress,
+				})
+			} else {
+				ov.CompositeWithStyle(*job.Pixels, job.Track, job.Audio, job.TrackAlpha, job.WaveformStyle)
+			}
 			encodeCh <- job
 		}
 	}()
@@ -334,6 +419,14 @@ func run(cfg *config.Config, startSec, duration float64, codec string, usePBO bo
 		overlayState := timeline.Resolve(cfg.Tracks, t, trackDuration)
 		visualState := timeline.Resolve(visualTracks, t, 0)
 		waveStyle := cfg.ResolveWaveformStyle(t, overlayState.Active)
+		waveNextStyle := ""
+		if visualState.InTransition && visualState.Next != nil {
+			if visualState.Next.WaveformStyle != "" {
+				waveNextStyle = visualState.Next.WaveformStyle
+			} else {
+				waveNextStyle = cfg.ResolveWaveformStyle(visualState.Next.StartSec, overlayState.Active)
+			}
+		}
 
 		pixels := pool.Get().(*[]byte)
 		if usePBO {
@@ -350,12 +443,16 @@ func run(cfg *config.Config, startSec, duration float64, codec string, usePBO bo
 				pool.Put(pixels)
 			}
 			jobMeta := FrameJob{
-				Index:         i,
-				TimeSec:       t,
-				Audio:         af,
-				Track:         overlayState.Active,
-				TrackAlpha:    overlayState.OverlayAlpha,
-				WaveformStyle: waveStyle,
+				Index:              i,
+				TimeSec:            t,
+				Audio:              af,
+				Track:              overlayState.Active,
+				TrackAlpha:         overlayState.OverlayAlpha,
+				WaveformStyle:      waveStyle,
+				WaveformNextStyle:  waveNextStyle,
+				TransitionMode:     visualState.TransitionMode,
+				TransitionProgress: visualState.TransitionProgress,
+				InTransition:       visualState.InTransition,
 			}
 			pending = &jobMeta
 		} else {
@@ -366,13 +463,17 @@ func run(cfg *config.Config, startSec, duration float64, codec string, usePBO bo
 			}
 
 			shaderCh <- FrameJob{
-				Index:         i,
-				TimeSec:       t,
-				Audio:         af,
-				Track:         overlayState.Active,
-				TrackAlpha:    overlayState.OverlayAlpha,
-				WaveformStyle: waveStyle,
-				Pixels:        pixels,
+				Index:              i,
+				TimeSec:            t,
+				Audio:              af,
+				Track:              overlayState.Active,
+				TrackAlpha:         overlayState.OverlayAlpha,
+				WaveformStyle:      waveStyle,
+				WaveformNextStyle:  waveNextStyle,
+				TransitionMode:     visualState.TransitionMode,
+				TransitionProgress: visualState.TransitionProgress,
+				InTransition:       visualState.InTransition,
+				Pixels:             pixels,
 			}
 		}
 
@@ -413,6 +514,26 @@ func run(cfg *config.Config, startSec, duration float64, codec string, usePBO bo
 	return closeErr
 }
 
+// parseResolution parses a "WxH" resolution string (e.g. "320x240" or "1920X1080").
+func parseResolution(s string) (width, height int, err error) {
+	parts := strings.Split(strings.ToLower(strings.TrimSpace(s)), "x")
+	if len(parts) != 2 {
+		return 0, 0, fmt.Errorf("invalid --resolution %q: expected WxH (e.g. 320x240)", s)
+	}
+	w, err := strconv.Atoi(strings.TrimSpace(parts[0]))
+	if err != nil {
+		return 0, 0, fmt.Errorf("invalid --resolution %q width: %w", s, err)
+	}
+	h, err := strconv.Atoi(strings.TrimSpace(parts[1]))
+	if err != nil {
+		return 0, 0, fmt.Errorf("invalid --resolution %q height: %w", s, err)
+	}
+	if w <= 0 || h <= 0 {
+		return 0, 0, fmt.Errorf("invalid --resolution %q: width and height must be > 0", s)
+	}
+	return w, h, nil
+}
+
 // frameRange clamps a [start, start+duration) preview slice to the available frame count.
 func frameRange(available, fps int, startSec, duration float64) (first, count int) {
 	first = int(startSec * float64(fps))
@@ -448,8 +569,256 @@ func printProgress(done, total, fps int, elapsed time.Duration) {
 		done, total, pct, renderFPS, realtime, eta.Truncate(time.Second))
 }
 
+func runPreview(cfg *config.Config, startSec, duration float64) error {
+	audioFrames, err := analyzeWithStatus(cfg.Mix.Audio, cfg.Mix.FPS)
+	if err != nil {
+		return err
+	}
+	fmt.Fprintf(os.Stderr, "[mixvis] Building visual timeline...\n")
+	tlStart := time.Now()
+	visualTracks := timeline.BuildVisualTimeline(cfg, audioFrames)
+	fmt.Fprintf(os.Stderr, "[mixvis] Timeline ready (%d segment(s) in %s)\n", len(visualTracks), time.Since(tlStart).Round(time.Millisecond))
+
+	firstFrame, totalFrames := frameRange(len(audioFrames), cfg.Mix.FPS, startSec, duration)
+	if totalFrames <= 0 {
+		return fmt.Errorf("no frames to preview in requested range")
+	}
+	audioFrames = audioFrames[firstFrame : firstFrame+totalFrames]
+	frameBytes := cfg.Mix.Width * cfg.Mix.Height * 4
+
+	fmt.Fprintf(os.Stderr, "[mixvis] Compiling %d shader(s)...\n", countUniqueShaders(visualTracks))
+	shaderStart := time.Now()
+	glRenderer, err := renderer.NewWithOptions(cfg.Mix.Width, cfg.Mix.Height, renderer.Options{Visible: true}, visualTracks)
+	if err != nil {
+		return fmt.Errorf("init preview renderer: %w", err)
+	}
+	fmt.Fprintf(os.Stderr, "[mixvis] Shaders ready (%s)\n", time.Since(shaderStart).Round(time.Millisecond))
+	glRenderer.SetVignette(*cfg.Visuals.Vignette)
+	defer glRenderer.Close()
+
+	fmt.Fprintf(os.Stderr, "[mixvis] Preparing overlay (%d track card(s))...\n", len(cfg.Tracks))
+	ovStart := time.Now()
+	ov, err := overlay.New(cfg.Mix.Width, cfg.Mix.Height, cfg.Overlay, cfg.Tracks)
+	if err != nil {
+		return fmt.Errorf("init overlay: %w", err)
+	}
+	fmt.Fprintf(os.Stderr, "[mixvis] Overlay ready (%s)\n", time.Since(ovStart).Round(time.Millisecond))
+
+	pixels := make([]byte, frameBytes)
+	trackDuration := *cfg.Overlay.TrackDuration
+	fps := float64(cfg.Mix.FPS)
+
+	fmt.Fprintf(os.Stderr, "[mixvis] Preview window open (%dx%d @ %d fps) — Space: pause/resume, Left/Right: -/+10s, Esc/Q: quit\n",
+		cfg.Mix.Width, cfg.Mix.Height, cfg.Mix.FPS)
+
+	audioCmd := startPreviewAudio(cfg.Mix.Audio, startSec, duration)
+	defer func() { stopPreviewAudio(audioCmd) }()
+
+	paused := false
+	spaceWasDown := false
+	leftWasDown := false
+	rightWasDown := false
+	lastTitle := time.Time{}
+	endSec := float64(firstFrame+totalFrames) / fps
+	lastT := float64(firstFrame) / fps
+	lastShader := ""
+	playStart := time.Now()
+	pauseStart := time.Time{}
+	idx := 0
+
+	seekBy := func(deltaSec float64) {
+		newIdx := idx + int(math.Round(deltaSec*fps))
+		if newIdx < 0 {
+			newIdx = 0
+		}
+		if newIdx >= totalFrames {
+			newIdx = totalFrames - 1
+		}
+		idx = newIdx
+		newAbsSec := float64(firstFrame+newIdx) / fps
+		lastT = newAbsSec
+		now := time.Now()
+		playStart = now.Add(-time.Duration(float64(newIdx) / fps * float64(time.Second)))
+		if paused {
+			pauseStart = now
+		}
+
+		stopPreviewAudio(audioCmd)
+		audioCmd = nil
+		if !paused {
+			remDur := 0.0
+			if duration > 0 {
+				remDur = float64(totalFrames-newIdx) / fps
+			}
+			audioCmd = startPreviewAudio(cfg.Mix.Audio, newAbsSec, remDur)
+		}
+
+		vs := timeline.Resolve(visualTracks, newAbsSec, 0)
+		lastShader = filepath.Base(vs.Active.Shader)
+		ts := formatPreviewTime(newAbsSec)
+		glRenderer.SetWindowTitle(fmt.Sprintf("mixvis preview — %s | %s", ts, lastShader))
+		state := ""
+		if paused {
+			state = " [PAUSED]"
+		}
+		fmt.Fprintf(os.Stderr, "\r[mixvis] Preview %s / %s%s | %s   ",
+			ts, formatPreviewTime(endSec), state, lastShader)
+		lastTitle = now
+	}
+
+	for !glRenderer.ShouldClose() && idx < totalFrames {
+		spaceDown := glRenderer.SpacePressed()
+		if spaceDown && !spaceWasDown {
+			paused = !paused
+			if paused {
+				pauseStart = time.Now()
+				signalPreviewAudio(audioCmd, syscall.SIGSTOP)
+				fmt.Fprintf(os.Stderr, "\r[mixvis] Preview %s / %s [PAUSED] | %s   ",
+					formatPreviewTime(lastT), formatPreviewTime(endSec), lastShader)
+			} else {
+				playStart = playStart.Add(time.Since(pauseStart))
+				if audioCmd == nil {
+					remDur := 0.0
+					if duration > 0 {
+						remDur = float64(totalFrames-idx) / fps
+					}
+					audioCmd = startPreviewAudio(cfg.Mix.Audio, float64(firstFrame+idx)/fps, remDur)
+				} else {
+					signalPreviewAudio(audioCmd, syscall.SIGCONT)
+				}
+			}
+		}
+		spaceWasDown = spaceDown
+
+		leftDown := glRenderer.LeftPressed()
+		if leftDown && !leftWasDown {
+			seekBy(-10)
+		}
+		leftWasDown = leftDown
+
+		rightDown := glRenderer.RightPressed()
+		if rightDown && !rightWasDown {
+			seekBy(10)
+		}
+		rightWasDown = rightDown
+
+		if paused {
+			glRenderer.PollEvents()
+			time.Sleep(16 * time.Millisecond)
+			continue
+		}
+
+		targetIdx := int(time.Since(playStart).Seconds() * fps)
+		if targetIdx < idx {
+			time.Sleep(2 * time.Millisecond)
+			glRenderer.PollEvents()
+			continue
+		}
+		if targetIdx >= totalFrames {
+			break
+		}
+		idx = targetIdx
+
+		t := float64(firstFrame+idx) / fps
+		af := audioFrames[idx]
+		overlayState := timeline.Resolve(cfg.Tracks, t, trackDuration)
+		visualState := timeline.Resolve(visualTracks, t, 0)
+		waveStyle := cfg.ResolveWaveformStyle(t, overlayState.Active)
+		waveNextStyle := ""
+		if visualState.InTransition && visualState.Next != nil {
+			if visualState.Next.WaveformStyle != "" {
+				waveNextStyle = visualState.Next.WaveformStyle
+			} else {
+				waveNextStyle = cfg.ResolveWaveformStyle(visualState.Next.StartSec, overlayState.Active)
+			}
+		}
+
+		if err := glRenderer.RenderFrame(visualState, t, af, pixels); err != nil {
+			return fmt.Errorf("render preview frame %d: %w", idx, err)
+		}
+		if visualState.InTransition && waveNextStyle != "" && waveNextStyle != waveStyle {
+			ov.CompositeWithTransition(pixels, overlayState.Active, af, overlayState.OverlayAlpha, overlay.WaveformTransition{
+				FromStyle: waveStyle,
+				ToStyle:   waveNextStyle,
+				Mode:      visualState.TransitionMode,
+				Progress:  visualState.TransitionProgress,
+			})
+		} else {
+			ov.CompositeWithStyle(pixels, overlayState.Active, af, overlayState.OverlayAlpha, waveStyle)
+		}
+		if err := glRenderer.PresentRGBA(pixels); err != nil {
+			return fmt.Errorf("present preview frame %d: %w", idx, err)
+		}
+
+		lastT = t
+		lastShader = filepath.Base(visualState.Active.Shader)
+		if now := time.Now(); now.Sub(lastTitle) >= 250*time.Millisecond {
+			ts := formatPreviewTime(t)
+			glRenderer.SetWindowTitle(fmt.Sprintf("mixvis preview — %s | %s", ts, lastShader))
+			fmt.Fprintf(os.Stderr, "\r[mixvis] Preview %s / %s | %s   ",
+				ts, formatPreviewTime(endSec), lastShader)
+			lastTitle = now
+		}
+
+		idx++
+	}
+	fmt.Fprintln(os.Stderr)
+	return nil
+}
+
+func formatPreviewTime(sec float64) string {
+	if sec < 0 {
+		sec = 0
+	}
+	hours := int(sec) / 3600
+	mins := (int(sec) % 3600) / 60
+	rem := sec - float64(hours*3600+mins*60)
+	if hours > 0 {
+		return fmt.Sprintf("%d:%02d:%04.1f", hours, mins, rem)
+	}
+	return fmt.Sprintf("%02d:%04.1f", mins, rem)
+}
+
+func startPreviewAudio(audioPath string, startSec, duration float64) *exec.Cmd {
+	ffplayPath, err := exec.LookPath("ffplay")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "[mixvis] ffplay not found; preview will run silently\n")
+		return nil
+	}
+	args := []string{"-nodisp", "-autoexit", "-loglevel", "quiet"}
+	if startSec > 0 {
+		args = append(args, "-ss", fmt.Sprintf("%.3f", startSec))
+	}
+	if duration > 0 {
+		args = append(args, "-t", fmt.Sprintf("%.3f", duration))
+	}
+	args = append(args, audioPath)
+	cmd := exec.Command(ffplayPath, args...)
+	if err := cmd.Start(); err != nil {
+		fmt.Fprintf(os.Stderr, "[mixvis] could not start ffplay (%v); preview will run silently\n", err)
+		return nil
+	}
+	return cmd
+}
+
+func signalPreviewAudio(cmd *exec.Cmd, sig syscall.Signal) {
+	if cmd == nil || cmd.Process == nil {
+		return
+	}
+	_ = cmd.Process.Signal(sig)
+}
+
+func stopPreviewAudio(cmd *exec.Cmd) {
+	if cmd == nil || cmd.Process == nil {
+		return
+	}
+	_ = cmd.Process.Signal(syscall.SIGCONT)
+	_ = cmd.Process.Kill()
+	_ = cmd.Wait()
+}
+
 // runSoftwareTest renders a synthetic color ramp through the encoder only.
-func runSoftwareTest(cfg *config.Config, startSec, duration float64, codec string) error {
+func runSoftwareTest(cfg *config.Config, startSec, duration float64, encOpts encoder.Options) error {
 	if duration <= 0 {
 		duration = 5
 	}
@@ -468,7 +837,7 @@ func runSoftwareTest(cfg *config.Config, startSec, duration float64, codec strin
 	}
 
 	w, h, fps := cfg.Mix.Width, cfg.Mix.Height, cfg.Mix.FPS
-	enc, err := encoder.StartWithCodec(audioPath, cfg.Mix.Output, w, h, fps, startSec, duration, codec)
+	enc, err := encoder.StartWithOptions(audioPath, cfg.Mix.Output, w, h, fps, startSec, duration, encOpts)
 	if err != nil {
 		return fmt.Errorf("start encoder: %w", err)
 	}

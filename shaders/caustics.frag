@@ -10,7 +10,7 @@ uniform float uMid;
 uniform float uHigh;
 uniform float uBeat;
 uniform float uParam1; // Caustic cell scale
-uniform float uParam2; // God ray intensity
+uniform float uParam2; // Caustic web sharpness
 uniform float uParam3; // Water tint (deep teal <-> electric indigo)
 
 vec2 hash22(vec2 p) {
@@ -18,7 +18,7 @@ vec2 hash22(vec2 p) {
     return fract(sin(p) * 43758.5453123);
 }
 
-float voronoiCaustic(vec2 uv, float speed) {
+float voronoiCaustic(vec2 uv, float speed, float sharpness) {
     vec2 ip = floor(uv);
     vec2 fp = fract(uv);
     float d1 = 8.0;
@@ -37,7 +37,7 @@ float voronoiCaustic(vec2 uv, float speed) {
             }
         }
     }
-    return pow(clamp(1.0 - (d2 - d1) * 1.9, 0.0, 1.0), 4.0);
+    return pow(clamp(1.0 - (d2 - d1) * 1.9, 0.0, 1.0), sharpness);
 }
 
 void main() {
@@ -50,19 +50,14 @@ void main() {
     vec3 col = mix(deepA, deepB, smoothstep(-1.0, 1.0, p.y));
 
     // Dual-layer Voronoi interference caustics.
-    float scale = 3.2 + 2.8 * uParam1 + 0.4 * uBass;
-    float c1 = voronoiCaustic(p * scale + vec2(uTime * 0.12, -uTime * 0.08), 0.55);
-    float c2 = voronoiCaustic(p * (scale * 1.35) - vec2(uTime * 0.10, uTime * 0.14), 0.70);
+    float scale = 3.2 + 2.8 * uParam1 + 0.10 * uBass;
+    float sharpness = mix(1.4, 8.5, uParam2);
+    float c1 = voronoiCaustic(p * scale + vec2(uTime * 0.12, -uTime * 0.08), 0.55, sharpness);
+    float c2 = voronoiCaustic(p * (scale * 1.35) - vec2(uTime * 0.10, uTime * 0.14), 0.70, sharpness);
     float caustic = (c1 + c2 * 0.85) * (0.45 + 0.55 * smoothstep(-0.9, 0.85, p.y));
 
     vec3 causticCol = mix(vec3(0.20, 0.92, 0.96), vec3(0.55, 0.48, 1.0), uParam3);
-    col += causticCol * caustic * (0.55 + 0.35 * uMid + 0.28 * uBeat);
-
-    // Soft diagonal god rays streaming from above.
-    float rayCoord = p.x * 2.2 - p.y * 0.9 + sin(uTime * 0.25 + p.y) * 0.25;
-    float rays = pow(max(0.0, sin(rayCoord * 3.8 + uTime * 0.4)), 4.0);
-    rays *= smoothstep(-0.5, 1.0, p.y);
-    col += mix(vec3(0.35, 0.95, 1.0), vec3(0.75, 0.62, 1.0), uParam3) * rays * (0.18 + 0.28 * uParam2 + 0.22 * uHigh);
+    col += causticCol * caustic * (0.55 + 0.25 * uMid + 0.20 * uBeat);
 
     col = col / (1.0 + col * 0.38);
     col *= clamp(1.18 - 0.26 * dot(p, p), 0.2, 1.0);

@@ -39,12 +39,17 @@ float fbm1(float x) {
     return v;
 }
 
-vec3 palette(float t) {
-    vec3 a = vec3(0.45, 0.50, 0.65);
-    vec3 b = vec3(0.45, 0.45, 0.38);
-    vec3 c = vec3(1.0, 1.0, 1.0);
-    vec3 d = vec3(0.55, 0.25, 0.05);
-    return a + b * cos(TAU * (c * t + d));
+vec3 palette(float t, float shift) {
+    vec3 coolA = vec3(0.08, 0.72, 1.00);
+    vec3 coolB = vec3(0.18, 0.98, 0.85);
+    vec3 midA  = vec3(0.88, 0.18, 1.00);
+    vec3 midB  = vec3(0.45, 0.25, 1.00);
+    vec3 warmA = vec3(1.00, 0.56, 0.08);
+    vec3 warmB = vec3(1.00, 0.20, 0.28);
+
+    vec3 a = shift < 0.5 ? mix(coolA, midA, shift * 2.0) : mix(midA, warmA, (shift - 0.5) * 2.0);
+    vec3 b = shift < 0.5 ? mix(coolB, midB, shift * 2.0) : mix(midB, warmB, (shift - 0.5) * 2.0);
+    return mix(a, b, 0.5 + 0.5 * cos(TAU * t));
 }
 
 void main() {
@@ -69,14 +74,14 @@ void main() {
 
         float core = exp(-d * 62.0);
         float glow = exp(-d * (10.0 - 3.0 * uBeat)) * (0.35 + 0.55 * uBeat);
-        vec3 boltCol = palette(uParam3 + fi * 0.18 + uTime * 0.08);
-        col += mix(boltCol, vec3(0.95, 0.98, 1.0), 0.72) * core * (0.85 + 0.55 * uHigh);
-        col += boltCol * glow * 0.65;
+        vec3 boltCol = palette(fi * 0.22 + uTime * 0.08, uParam3);
+        col += mix(boltCol, vec3(0.95, 0.98, 1.0), 0.50) * core * (0.85 + 0.40 * uHigh);
+        col += boltCol * glow * 0.72;
         totalEnergy += glow;
     }
 
     // Charged background atmospheric storm glow.
-    col += palette(uParam3 + 0.1) * exp(-length(p) * 1.5) * (0.12 + 0.22 * uMid + 0.10 * totalEnergy);
+    col += palette(0.1, uParam3) * exp(-length(p) * 1.5) * (0.14 + 0.22 * uMid + 0.10 * totalEnergy);
     col = col / (1.0 + col * 0.42);
     FragColor = vec4(col, 1.0);
 }

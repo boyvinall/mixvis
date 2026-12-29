@@ -25,7 +25,7 @@ Every track shader receives:
 
 | Shader | Preview | Pool | `uParam1` | `uParam2` | `uParam3` |
 | --- | --- | --- | --- | --- | --- |
-| `neon_grid.frag` | ![neon_grid](previews/neon_grid.jpg) | Energetic | Grid scroll speed | Horizon elevation | Neon hue balance (cyan ↔ magenta) |
+| `neon_grid.frag` | ![neon_grid](previews/neon_grid.jpg) | Energetic | Grid scroll speed | Sun size | Neon hue balance (cyan ↔ magenta) |
 | `fractal_tunnel.frag` | ![fractal_tunnel](previews/fractal_tunnel.jpg) | Energetic | Twist intensity | Radial spoke count (6–12) | Color palette shift |
 | `plasma_rings.frag` | ![plasma_rings](previews/plasma_rings.jpg) | Energetic | Ring spatial frequency | Emitter orbit spread | Palette phase offset |
 | `voronoi_cells.frag` | ![voronoi_cells](previews/voronoi_cells.jpg) | Energetic | Cell density scale | Border glow sharpness | Edge palette shift |
@@ -51,24 +51,25 @@ Every track shader receives:
 | `solar_flare.frag` | ![solar_flare](previews/solar_flare.jpg) | Energetic | Corona turbulence intensity | Flare radius scale | Plasma temperature (amber/gold ↔ cyan/violet) |
 | `lightning_arcs.frag` | ![lightning_arcs](previews/lightning_arcs.jpg) | Energetic | Arc jitter intensity | Branch count (2–5) | Plasma hue shift (electric blue ↔ violet/amber) |
 | `matrix_rain.frag` | ![matrix_rain](previews/matrix_rain.jpg) | Energetic | Column density | Rain fall speed | Glyph tint (green ↔ cyan/magenta) |
-| `isometric_city.frag` | ![isometric_city](previews/isometric_city.jpg) | Energetic | City grid scale | Flyover scroll speed | Neon district palette shift |
+| `isometric_city.frag` | ![isometric_city](previews/isometric_city.jpg) | Energetic | City grid scale | Flyover direction (0–180°) | Neon district palette shift |
 | `op_art_wave.frag` | ![op_art_wave](previews/op_art_wave.jpg) | Energetic | Stripe density | Sphere bulge strength | Tint shift (monochrome ↔ duotone neon) |
 | `hyperspace_stars.frag` | ![hyperspace_stars](previews/hyperspace_stars.jpg) | Energetic | Travel speed | Star trail length (0 = pinpoint stars, 1 = long warp trails) | Color temperature (classic white/blue ↔ cyan/magenta) |
 | `bouncing_ball.frag` | ![bouncing_ball](previews/bouncing_ball.jpg) | Energetic | Bounce speed / tempo | Ball radius scale | Palette shift (classic Amiga red/white ↔ neon cyan/magenta) |
 | `pulsing_checkerboard.frag` | ![pulsing_checkerboard](previews/pulsing_checkerboard.jpg) | Energetic | Rotation speed | Checkerboard density / scale | Palette shift (monochrome ↔ neon duotone) |
+| `prism_rings.frag` | ![prism_rings](previews/prism_rings.jpg) | Energetic | Horizon tilt angle | Ring density & travel speed | Rainbow spectrum phase offset |
 | `aurora_nebula.frag` | ![aurora_nebula](previews/aurora_nebula.jpg) | Calm | Nebula warp intensity | Aurora curtain spread | Color balance (emerald ↔ violet) |
 | `metaballs.frag` | ![metaballs](previews/metaballs.jpg) | Calm | Blob radius scale | Orbit spread | Palette phase offset |
 | `starfield.frag` | ![starfield](previews/starfield.jpg) | Calm | Warp speed multiplier | Camera roll rate | Streak intensity |
 | `oscilloscope.frag` | ![oscilloscope](previews/oscilloscope.jpg) | Calm | Lissajous X harmonic ratio (2–5) | Polar ring radius | Phosphor hue shift (green ↔ cyan) |
 | `ember_gate.frag` | ![ember_gate](previews/ember_gate.jpg) | Calm | Portal ring radius | Turbulence distortion | Ember color mix (magenta ↔ amber) |
 | `liquid_chrome.frag` | ![liquid_chrome](previews/liquid_chrome.jpg) | Calm | Domain warp swirl intensity | Iridescent film frequency | Spectrum phase shift |
-| `caustics.frag` | ![caustics](previews/caustics.jpg) | Calm | Caustic cell scale | God ray intensity | Water tint (teal ↔ indigo) |
+| `caustics.frag` | ![caustics](previews/caustics.jpg) | Calm | Caustic cell scale | Caustic web sharpness | Water tint (teal ↔ indigo) |
 | `volumetric_clouds.frag` | ![volumetric_clouds](previews/volumetric_clouds.jpg) | Calm | Cloud billow scale | Drift speed | Internal glow (amber ↔ violet/cyan) |
 | `reaction_diffusion.frag` | ![reaction_diffusion](previews/reaction_diffusion.jpg) | Calm | Diffusion spread | Advection swirl speed | Organic color tint shift |
 | `oil_slick.frag` | ![oil_slick](previews/oil_slick.jpg) | Calm | Domain warp intensity | Flow drift speed | Marble palette shift |
 | `accretion_disk.frag` | ![accretion_disk](previews/accretion_disk.jpg) | Calm | Event horizon radius | Disk swirl speed | Disk color temperature (amber ↔ violet/cyan) |
 | `water_ripples.frag` | ![water_ripples](previews/water_ripples.jpg) | Calm | Ripple spatial frequency | Wave propagation speed | Water tint (teal ↔ sapphire/violet) |
-| `sacred_mandala.frag` | ![sacred_mandala](previews/sacred_mandala.jpg) | Calm | Petal symmetry count (6–12) | Breathing zoom factor | Palette shift (gold/cyan ↔ rose/violet) |
+| `sacred_mandala.frag` | ![sacred_mandala](previews/sacred_mandala.jpg) | Calm | Petal symmetry count (3–12) | Breathing zoom factor | Palette shift (gold/cyan ↔ rose/violet) |
 | `flow_ribbons.frag` | ![flow_ribbons](previews/flow_ribbons.jpg) | Calm | Curl flow frequency | Ribbon trail persistence | Ink palette shift |
 | `stained_glass.frag` | ![stained_glass](previews/stained_glass.jpg) | Calm | Pane density scale | Sunlight drift speed | Glass palette shift |
 | `halftone_dots.frag` | ![halftone_dots](previews/halftone_dots.jpg) | Calm | Dot screen density | Gradient drift speed | Pop-art palette shift |

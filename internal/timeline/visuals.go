@@ -99,9 +99,14 @@ func BuildVisualTimeline(cfg *config.Config, frames []audio.FrameData) []config.
 		if img == "" {
 			img = cfg.Visuals.Image
 		}
+		startSec := ev.StartSec
+		if ev.TransitionDuration > 0 {
+			// timeline[] start marks when the transition begins; Resolve expects StartSec at completion.
+			startSec += ev.TransitionDuration
+		}
 		explicit = append(explicit, config.Track{
 			Start:              ev.Start,
-			StartSec:           ev.StartSec,
+			StartSec:           startSec,
 			Shader:             ev.Shader,
 			Image:              img,
 			WaveformStyle:      ev.WaveformStyle,

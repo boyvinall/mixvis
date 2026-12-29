@@ -153,6 +153,22 @@ func TestBuildVisualTimelineExplicit(t *testing.T) {
 	if got[1].Transition != "radial" || got[1].TransitionDuration != 6 {
 		t.Errorf("unexpected transition on segment 1: %+v", got[1])
 	}
+	// Transition specified at 120s with 6s duration should start at 120s and finish at 126s.
+	if got[1].StartSec != 126 {
+		t.Errorf("segment 1 StartSec = %v, want 126 (120 + 6)", got[1].StartSec)
+	}
+	if s := Resolve(got, 119.9, 0); s.InTransition {
+		t.Errorf("expected no transition before 120s: %+v", s)
+	}
+	if s := Resolve(got, 120, 0); !s.InTransition || s.TransitionProgress != 0 || s.Next.Shader != "aurora_nebula.frag" {
+		t.Errorf("expected transition start at 120s: %+v", s)
+	}
+	if s := Resolve(got, 123, 0); !s.InTransition || !near(s.TransitionProgress, 0.5) {
+		t.Errorf("expected midpoint transition at 123s: %+v", s)
+	}
+	if s := Resolve(got, 126, 0); s.InTransition || s.Active.Shader != "aurora_nebula.frag" {
+		t.Errorf("expected transition complete at 126s: %+v", s)
+	}
 	if got[1].Params == nil || got[1].Params.Param1 == nil || *got[1].Params.Param1.Min != 0.3 || !*got[1].Params.Param1.AudioReactive {
 		t.Errorf("expected merged params on segment 1, got %+v", got[1].Params)
 	}

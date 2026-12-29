@@ -16,12 +16,17 @@ uniform float uParam3; // Palette phase offset
 const float PI = 3.14159265359;
 const float TAU = 6.28318530718;
 
-vec3 palette(float t) {
-    vec3 a = vec3(0.50, 0.48, 0.55);
-    vec3 b = vec3(0.50, 0.46, 0.42);
-    vec3 c = vec3(1.0, 1.0, 1.0);
-    vec3 d = vec3(0.05, 0.35, 0.72);
-    return a + b * cos(TAU * (c * t + d));
+vec3 palette(float t, float shift) {
+    vec3 coolA = vec3(0.10, 0.72, 0.98);
+    vec3 coolB = vec3(0.12, 0.98, 0.65);
+    vec3 midA  = vec3(0.88, 0.18, 0.92);
+    vec3 midB  = vec3(0.18, 0.78, 1.00);
+    vec3 warmA = vec3(1.00, 0.58, 0.10);
+    vec3 warmB = vec3(1.00, 0.16, 0.32);
+
+    vec3 a = shift < 0.5 ? mix(coolA, midA, shift * 2.0) : mix(midA, warmA, (shift - 0.5) * 2.0);
+    vec3 b = shift < 0.5 ? mix(coolB, midB, shift * 2.0) : mix(midB, warmB, (shift - 0.5) * 2.0);
+    return mix(a, b, 0.5 + 0.5 * cos(TAU * t));
 }
 
 mat2 rot(float a) {
@@ -53,7 +58,7 @@ void main() {
         z *= rot(uTime * 0.18 + i * 0.65);
 
         float d = length(z) * exp(-r * 0.9);
-        vec3 c = palette(r * 0.6 + i * 0.25 + uTime * 0.12 + 0.15 * uMid + uParam3);
+        vec3 c = palette(r * 0.6 + i * 0.25 + uTime * 0.12 + 0.15 * uMid, uParam3);
 
         d = sin(d * (10.0 + 4.0 * uBass) - uTime * (1.6 + 0.4 * i)) / 10.0;
         d = abs(d);
@@ -63,7 +68,7 @@ void main() {
 
     // Crisp symmetry ribs.
     float rib = exp(-abs(sin(a * segments * 0.5)) * (26.0 - 8.0 * uHigh));
-    col += palette(r + uTime * 0.2) * rib * (0.25 + 0.45 * uBeat) * exp(-r * 0.6);
+    col += palette(r + uTime * 0.2, uParam3) * rib * (0.25 + 0.45 * uBeat) * exp(-r * 0.6);
 
     // Subtle vignette and soft tonemap.
     col = col / (1.0 + col * 0.45);

@@ -37,15 +37,15 @@ vec3 scenePattern(vec2 uv) {
     // Perspective phosphor matrix tunnel.
     float r = max(length(p), 0.04);
     float a = atan(p.y, p.x);
-    vec2 tuv = vec2(a / TAU * 8.0, 1.2 / r + uTime * (1.2 + 0.6 * uBass));
+    vec2 tuv = vec2(a / TAU * 8.0, 1.2 / r + uTime * 1.2 + 0.18 * uBass);
 
     vec2 cell = fract(tuv) - 0.5;
     float grid = smoothstep(0.44, 0.38, abs(cell.x)) * smoothstep(0.44, 0.38, abs(cell.y));
     float border = smoothstep(0.36, 0.48, max(abs(cell.x), abs(cell.y)));
 
     float wave = 0.5 + 0.5 * sin(tuv.y * 2.4 - uTime * 3.0 + tuv.x * 1.1);
-    vec3 col = palette(uParam3 + tuv.y * 0.14 + uTime * 0.08) * border * (0.45 + 0.9 * wave);
-    col += palette(uParam3 + 0.55 + hash21(floor(tuv)) * 0.4) * grid * pow(wave, 3.0) * (0.3 + 0.7 * uMid);
+    vec3 col = palette(uParam3 * 0.5 + tuv.y * 0.14 + uTime * 0.08) * border * (0.45 + 0.9 * wave);
+    col += palette(uParam3 * 0.5 + 0.55 + hash21(floor(tuv)) * 0.4) * grid * pow(wave, 3.0) * (0.3 + 0.7 * uMid);
 
     float depthFade = smoothstep(0.05, 0.55, r);
     // Bright phosphor core.
@@ -69,7 +69,7 @@ void main() {
 
     // Edge-weighted RGB chromatic aberration.
     vec2 dir = cuv - 0.5;
-    float split = mix(0.004, 0.022, uParam2) * (0.6 + 1.2 * uBeat) * length(dir);
+    float split = mix(0.004, 0.022, uParam2) * (0.75 + 0.45 * uBeat) * length(dir);
     vec3 col;
     col.r = scenePattern(cuv + dir * split).r;
     col.g = scenePattern(cuv).g;

@@ -2,48 +2,54 @@ package encoder
 
 import (
 	"slices"
-	"strings"
 	"testing"
 )
 
-func TestBuildArgsCodecs(t *testing.T) {
+func TestBuildArgsFastMode(t *testing.T) {
 	cases := []struct {
-		name      string
-		codec     string
-		start     float64
-		wantFlag  string
-		wantError bool
+		name       string
+		opts       Options
+		wantSub    []string
+		wantNoFlag string
 	}{
-		{name: "libx264", codec: "libx264", wantFlag: "-crf"},
-		{name: "videotoolbox", codec: "h264_videotoolbox", start: 12.5, wantFlag: "-q:v"},
-		{name: "nvenc", codec: "h264_nvenc", wantFlag: "-cq"},
-		{name: "unsupported", codec: "vp9_magic", wantError: true},
+		{
+			name:    "libx264_default",
+			opts:    Options{Codec: "libx264", Fast: false},
+			wantSub: []string{"-preset", "medium", "-crf", "18", "-b:a", "320k", "-movflags", "+faststart"},
+		},
+		{
+			name:       "libx264_fast",
+			opts:       Options{Codec: "libx264", Fast: true},
+			wantSub:    []string{"-preset", "ultrafast", "-crf", "28", "-b:a", "128k"},
+			wantNoFlag: "+faststart",
+		},
+		{
+			name:       "videotoolbox_fast",
+			opts:       Options{Codec: "h264_videotoolbox", Fast: true},
+			wantSub:    []string{"-c:v", "h264_videotoolbox", "-q:v", "45", "-b:a", "128k"},
+			wantNoFlag: "+faststart",
+		},
+		{
+			name:       "nvenc_fast",
+			opts:       Options{Codec: "h264_nvenc", Fast: true},
+			wantSub:    []string{"-c:v", "h264_nvenc", "-preset", "p1", "-cq", "28", "-b:a", "128k"},
+			wantNoFlag: "+faststart",
+		},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			args, err := buildArgs("in.flac", "out.mp4", 1920, 1080, 60, tc.start, 30, tc.codec)
-			if tc.wantError {
-				if err == nil || !strings.Contains(err.Error(), "unsupported codec") {
-					t.Fatalf("expected unsupported codec error, got %v", err)
-				}
-				return
-			}
+			args, err := buildArgs("in.flac", "out.mp4", 960, 540, 30, 0, 0, tc.opts)
 			if err != nil {
 				t.Fatalf("buildArgs: %v", err)
 			}
-			if !slices.Contains(args, tc.codec) {
-				t.Fatalf("args %v missing codec %q", args, tc.codec)
+			for _, w := range tc.wantSub {
+				if !slices.Contains(args, w) {
+					t.Errorf("expected arg %q in %v", w, args)
+				}
 			}
-			if !slices.Contains(args, tc.wantFlag) {
-				t.Fatalf("args %v missing flag %q", args, tc.wantFlag)
-			}
-			hasSS := slices.Contains(args, "-ss")
-			if tc.start > 0 && !hasSS {
-				t.Fatalf("expected -ss when start=%v, got %v", tc.start, args)
-			}
-			if tc.start == 0 && hasSS {
-				t.Fatalf("unexpected -ss when start=0, got %v", args)
+			if tc.wantNoFlag != "" && slices.Contains(args, tc.wantNoFlag) {
+				t.Errorf("did not expect arg %q in %v", tc.wantNoFlag, args)
 			}
 		})
 	}

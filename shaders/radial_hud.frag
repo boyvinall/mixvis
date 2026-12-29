@@ -43,9 +43,9 @@ float eqChannel(vec2 p) {
 
     // Expanding beat shockwave ring.
     float shockR = fract(uTime * 0.55) * 1.25;
-    float shock = exp(-abs(r - shockR) * 28.0) * (1.0 - shockR / 1.25) * (0.2 + 0.8 * uBeat);
+    float shock = exp(-abs(r - shockR) * 28.0) * (1.0 - shockR / 1.25) * (0.25 + 0.40 * uBeat);
 
-    return core * (0.85 + 0.6 * uBeat) + arc * 0.75 + bars * 1.15 + shock * 0.75;
+    return core * (0.85 + 0.30 * uBeat) + arc * 0.75 + bars * 1.15 + shock * 0.75;
 }
 
 void main() {

@@ -72,8 +72,8 @@ void main() {
     );
     float f = fbm(p + warp * r);
 
-    vec3 c1 = palette(uParam3 + f * 1.1 + length(q) * 0.28 + t * 0.5);
-    vec3 c2 = palette(uParam3 + 0.45 + length(r) * 0.65 - t * 0.4);
+    vec3 c1 = palette(uParam3 * 0.5 + f * 1.1 + length(q) * 0.28 + t * 0.5);
+    vec3 c2 = palette(uParam3 * 0.5 + 0.45 + length(r) * 0.65 - t * 0.4);
     vec3 col = mix(vec3(0.03, 0.04, 0.08), c1, clamp(f * f * 2.2, 0.0, 1.0));
     col = mix(col, c2, clamp(length(q) * 0.55, 0.0, 0.85));
 

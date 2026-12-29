@@ -36,7 +36,7 @@ vec3 starLayer(vec2 uv, float depth, float speed) {
             vec2 starPos = off + vec2(n - 0.5, fract(n * 34.0) - 0.5) * 0.85;
             float d = length(gv - starPos);
 
-            float size = fract(n * 345.32) * (0.045 + 0.025 * uBeat);
+            float size = fract(n * 345.32) * (0.045 + 0.010 * uBeat);
             float star = size / max(d, 0.004);
             float flare = max(0.0, 1.0 - abs((gv.x - starPos.x) * (gv.y - starPos.y) * 900.0));
             star += flare * 0.28 * uHigh * smoothstep(0.65, 1.0, fract(n * 91.7));
@@ -57,24 +57,25 @@ void main() {
     float r = length(p);
 
     vec3 col = vec3(0.01, 0.012, 0.032);
-    float speed = 0.28 + 0.42 * uParam1 + 0.22 * uBass;
+    float speed = 0.28 + 0.42 * uParam1;
 
     for (float i = 0.0; i < 4.0; i++) {
         float depth = fract(i * 0.25 + uTime * speed * 0.22);
         float scale = mix(16.0, 0.65, depth);
         float fade = depth * smoothstep(1.0, 0.72, depth);
         vec2 uv = p * scale + i * 23.4;
-        col += starLayer(uv, fade, 0.55 + 0.45 * uMid);
+        col += starLayer(uv, fade, 0.72 + 0.22 * uMid);
     }
 
-    // Hyperspace radial warp streaks on bass/beat.
+    // Smooth hyperspace radial warp streaks.
     float ang = atan(p.y, p.x);
-    float streakNoise = hash21(vec2(floor(ang * 42.0), floor(uTime * 6.0)));
-    float streak = smoothstep(0.86, 1.0, streakNoise) * smoothstep(0.18, 0.95, r);
-    col += mix(vec3(0.25, 0.82, 1.0), vec3(1.0, 0.35, 0.85), streakNoise) * streak * (0.10 + 0.32 * uParam3 + 0.65 * uBeat) * r;
+    float streakBase = hash21(vec2(floor(ang * 42.0), 1.7));
+    float streakPulse = 0.5 + 0.5 * sin(r * 6.0 - uTime * (1.8 + 1.4 * uParam1) + streakBase * 6.28318);
+    float streak = smoothstep(0.84, 1.0, streakBase) * smoothstep(0.35, 0.95, streakPulse) * smoothstep(0.18, 0.95, r);
+    col += mix(vec3(0.25, 0.82, 1.0), vec3(1.0, 0.35, 0.85), streakBase) * streak * (0.12 + 0.55 * uParam3 + 0.22 * uBeat) * r;
 
     // Central warp glow.
-    col += vec3(0.35, 0.65, 1.0) * exp(-r * 6.5) * (0.18 + 0.55 * uBeat);
+    col += vec3(0.35, 0.65, 1.0) * exp(-r * 6.5) * (0.22 + 0.22 * uBeat);
 
     col = col / (1.0 + col * 0.45);
     col *= clamp(1.18 - 0.28 * dot(p, p), 0.18, 1.0);

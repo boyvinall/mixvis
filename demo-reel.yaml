@@ -1,0 +1,3123 @@
+# Demo reel cycling through all 50 built-in shaders.
+# For each shader, every parameter (uParam1..3) is pinned to MIN (0.0) then MAX (1.0)
+# while the other two parameters are held at the midpoint (0.5).
+# 50 shaders x 6 steps x 4s = 20:00 total runtime.
+
+mix:
+  audio: "./retro-breaks/beats.flac"
+  output: "./demo-reel.mp4"
+  width: 1920
+  height: 1080
+  fps: 60
+
+overlay:
+  waveform_style: "mirrored_bars"
+  position: "bottom"
+  track_duration: 0
+
+visuals:
+  change_interval: 0
+  transition_duration: 0.0
+  breakdown_detection: false
+  vignette: 0.0
+
+tracks:
+  # --- 1/50: neon_grid.frag (Energetic) ---
+  - start: "00:00"
+    artist: "neon_grid.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Grid scroll speed"
+    shader: "neon_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:04"
+    artist: "neon_grid.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Grid scroll speed"
+    shader: "neon_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:08"
+    artist: "neon_grid.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Sun size"
+    shader: "neon_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:12"
+    artist: "neon_grid.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Sun size"
+    shader: "neon_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:16"
+    artist: "neon_grid.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Neon hue balance (cyan ↔ magenta)"
+    shader: "neon_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "00:20"
+    artist: "neon_grid.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Neon hue balance (cyan ↔ magenta)"
+    shader: "neon_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 2/50: fractal_tunnel.frag (Energetic) ---
+  - start: "00:24"
+    artist: "fractal_tunnel.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Twist intensity"
+    shader: "fractal_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:28"
+    artist: "fractal_tunnel.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Twist intensity"
+    shader: "fractal_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:32"
+    artist: "fractal_tunnel.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Radial spoke count (6–12)"
+    shader: "fractal_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:36"
+    artist: "fractal_tunnel.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Radial spoke count (6–12)"
+    shader: "fractal_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:40"
+    artist: "fractal_tunnel.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Color palette shift"
+    shader: "fractal_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "00:44"
+    artist: "fractal_tunnel.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Color palette shift"
+    shader: "fractal_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 3/50: plasma_rings.frag (Energetic) ---
+  - start: "00:48"
+    artist: "plasma_rings.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Ring spatial frequency"
+    shader: "plasma_rings.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:52"
+    artist: "plasma_rings.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Ring spatial frequency"
+    shader: "plasma_rings.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:56"
+    artist: "plasma_rings.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Emitter orbit spread"
+    shader: "plasma_rings.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:00"
+    artist: "plasma_rings.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Emitter orbit spread"
+    shader: "plasma_rings.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:04"
+    artist: "plasma_rings.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette phase offset"
+    shader: "plasma_rings.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "01:08"
+    artist: "plasma_rings.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette phase offset"
+    shader: "plasma_rings.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 4/50: voronoi_cells.frag (Energetic) ---
+  - start: "01:12"
+    artist: "voronoi_cells.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Cell density scale"
+    shader: "voronoi_cells.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:16"
+    artist: "voronoi_cells.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Cell density scale"
+    shader: "voronoi_cells.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:20"
+    artist: "voronoi_cells.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Border glow sharpness"
+    shader: "voronoi_cells.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:24"
+    artist: "voronoi_cells.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Border glow sharpness"
+    shader: "voronoi_cells.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:28"
+    artist: "voronoi_cells.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Edge palette shift"
+    shader: "voronoi_cells.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "01:32"
+    artist: "voronoi_cells.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Edge palette shift"
+    shader: "voronoi_cells.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 5/50: wireframe_terrain.frag (Energetic) ---
+  - start: "01:36"
+    artist: "wireframe_terrain.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Terrain ridge height"
+    shader: "wireframe_terrain.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:40"
+    artist: "wireframe_terrain.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Terrain ridge height"
+    shader: "wireframe_terrain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:44"
+    artist: "wireframe_terrain.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Forward scroll speed"
+    shader: "wireframe_terrain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:48"
+    artist: "wireframe_terrain.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Forward scroll speed"
+    shader: "wireframe_terrain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "01:52"
+    artist: "wireframe_terrain.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Grid color balance (cyan ↔ magenta)"
+    shader: "wireframe_terrain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "01:56"
+    artist: "wireframe_terrain.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Grid color balance (cyan ↔ magenta)"
+    shader: "wireframe_terrain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 6/50: kaleidoscope.frag (Energetic) ---
+  - start: "02:00"
+    artist: "kaleidoscope.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Symmetry fold count (6–12)"
+    shader: "kaleidoscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:04"
+    artist: "kaleidoscope.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Symmetry fold count (6–12)"
+    shader: "kaleidoscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:08"
+    artist: "kaleidoscope.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Fractal zoom factor"
+    shader: "kaleidoscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:12"
+    artist: "kaleidoscope.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Fractal zoom factor"
+    shader: "kaleidoscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:16"
+    artist: "kaleidoscope.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette phase offset"
+    shader: "kaleidoscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "02:20"
+    artist: "kaleidoscope.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette phase offset"
+    shader: "kaleidoscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 7/50: raymarched_shapes.frag (Energetic) ---
+  - start: "02:24"
+    artist: "raymarched_shapes.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Octahedron ↔ sphere morph"
+    shader: "raymarched_shapes.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:28"
+    artist: "raymarched_shapes.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Octahedron ↔ sphere morph"
+    shader: "raymarched_shapes.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:32"
+    artist: "raymarched_shapes.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Orbiting ring radius"
+    shader: "raymarched_shapes.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:36"
+    artist: "raymarched_shapes.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Orbiting ring radius"
+    shader: "raymarched_shapes.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:40"
+    artist: "raymarched_shapes.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Glow color shift (cyan ↔ magenta)"
+    shader: "raymarched_shapes.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "02:44"
+    artist: "raymarched_shapes.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Glow color shift (cyan ↔ magenta)"
+    shader: "raymarched_shapes.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 8/50: arena_lasers.frag (Energetic) ---
+  - start: "02:48"
+    artist: "arena_lasers.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Laser sweep amplitude"
+    shader: "arena_lasers.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:52"
+    artist: "arena_lasers.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Laser sweep amplitude"
+    shader: "arena_lasers.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "02:56"
+    artist: "arena_lasers.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Atmospheric haze density"
+    shader: "arena_lasers.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:00"
+    artist: "arena_lasers.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Atmospheric haze density"
+    shader: "arena_lasers.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:04"
+    artist: "arena_lasers.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Beam color mix (cyan ↔ magenta)"
+    shader: "arena_lasers.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "03:08"
+    artist: "arena_lasers.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Beam color mix (cyan ↔ magenta)"
+    shader: "arena_lasers.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 9/50: monolith_corridor.frag (Energetic) ---
+  - start: "03:12"
+    artist: "monolith_corridor.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Camera forward speed"
+    shader: "monolith_corridor.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:16"
+    artist: "monolith_corridor.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Camera forward speed"
+    shader: "monolith_corridor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:20"
+    artist: "monolith_corridor.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Pillar spacing along Z"
+    shader: "monolith_corridor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:24"
+    artist: "monolith_corridor.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Pillar spacing along Z"
+    shader: "monolith_corridor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:28"
+    artist: "monolith_corridor.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Strip accent color (cyan ↔ magenta)"
+    shader: "monolith_corridor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "03:32"
+    artist: "monolith_corridor.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Strip accent color (cyan ↔ magenta)"
+    shader: "monolith_corridor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 10/50: downspiral.frag (Energetic) ---
+  - start: "03:36"
+    artist: "downspiral.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Spiral twist tightness"
+    shader: "downspiral.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:40"
+    artist: "downspiral.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Spiral twist tightness"
+    shader: "downspiral.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:44"
+    artist: "downspiral.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Arm count (1–8)"
+    shader: "downspiral.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:48"
+    artist: "downspiral.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Arm count (1–8)"
+    shader: "downspiral.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "03:52"
+    artist: "downspiral.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette phase offset"
+    shader: "downspiral.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "03:56"
+    artist: "downspiral.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette phase offset"
+    shader: "downspiral.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 11/50: gyroid_tunnel.frag (Energetic) ---
+  - start: "04:00"
+    artist: "gyroid_tunnel.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Gyroid spatial density"
+    shader: "gyroid_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:04"
+    artist: "gyroid_tunnel.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Gyroid spatial density"
+    shader: "gyroid_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:08"
+    artist: "gyroid_tunnel.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Lattice wall thickness"
+    shader: "gyroid_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:12"
+    artist: "gyroid_tunnel.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Lattice wall thickness"
+    shader: "gyroid_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:16"
+    artist: "gyroid_tunnel.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette shift"
+    shader: "gyroid_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "04:20"
+    artist: "gyroid_tunnel.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette shift"
+    shader: "gyroid_tunnel.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 12/50: apollonian_fractal.frag (Energetic) ---
+  - start: "04:24"
+    artist: "apollonian_fractal.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Fractal folding scale"
+    shader: "apollonian_fractal.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:28"
+    artist: "apollonian_fractal.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Fractal folding scale"
+    shader: "apollonian_fractal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:32"
+    artist: "apollonian_fractal.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Lattice drift speed"
+    shader: "apollonian_fractal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:36"
+    artist: "apollonian_fractal.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Lattice drift speed"
+    shader: "apollonian_fractal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:40"
+    artist: "apollonian_fractal.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette shift"
+    shader: "apollonian_fractal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "04:44"
+    artist: "apollonian_fractal.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette shift"
+    shader: "apollonian_fractal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 13/50: hex_circuit.frag (Energetic) ---
+  - start: "04:48"
+    artist: "hex_circuit.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Hex grid scale"
+    shader: "hex_circuit.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:52"
+    artist: "hex_circuit.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Hex grid scale"
+    shader: "hex_circuit.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "04:56"
+    artist: "hex_circuit.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Pulse ripple speed"
+    shader: "hex_circuit.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:00"
+    artist: "hex_circuit.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Pulse ripple speed"
+    shader: "hex_circuit.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:04"
+    artist: "hex_circuit.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Accent balance (cyan ↔ amber/magenta)"
+    shader: "hex_circuit.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "05:08"
+    artist: "hex_circuit.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Accent balance (cyan ↔ amber/magenta)"
+    shader: "hex_circuit.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 14/50: radial_hud.frag (Energetic) ---
+  - start: "05:12"
+    artist: "radial_hud.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Outer bar count density"
+    shader: "radial_hud.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:16"
+    artist: "radial_hud.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Outer bar count density"
+    shader: "radial_hud.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:20"
+    artist: "radial_hud.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Rotation speed"
+    shader: "radial_hud.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:24"
+    artist: "radial_hud.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Rotation speed"
+    shader: "radial_hud.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:28"
+    artist: "radial_hud.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Hue balance (cyan ↔ magenta)"
+    shader: "radial_hud.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "05:32"
+    artist: "radial_hud.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Hue balance (cyan ↔ magenta)"
+    shader: "radial_hud.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 15/50: milkdrop_trails.frag (Energetic) ---
+  - start: "05:36"
+    artist: "milkdrop_trails.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Feedback swirl twist rate"
+    shader: "milkdrop_trails.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:40"
+    artist: "milkdrop_trails.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Feedback swirl twist rate"
+    shader: "milkdrop_trails.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:44"
+    artist: "milkdrop_trails.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Trail persistence / zoom speed"
+    shader: "milkdrop_trails.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:48"
+    artist: "milkdrop_trails.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Trail persistence / zoom speed"
+    shader: "milkdrop_trails.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "05:52"
+    artist: "milkdrop_trails.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette shift"
+    shader: "milkdrop_trails.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "05:56"
+    artist: "milkdrop_trails.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette shift"
+    shader: "milkdrop_trails.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 16/50: truchet_weave.frag (Energetic) ---
+  - start: "06:00"
+    artist: "truchet_weave.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Tile grid density"
+    shader: "truchet_weave.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:04"
+    artist: "truchet_weave.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Tile grid density"
+    shader: "truchet_weave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:08"
+    artist: "truchet_weave.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Flow pulse speed"
+    shader: "truchet_weave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:12"
+    artist: "truchet_weave.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Flow pulse speed"
+    shader: "truchet_weave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:16"
+    artist: "truchet_weave.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette phase shift"
+    shader: "truchet_weave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "06:20"
+    artist: "truchet_weave.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette phase shift"
+    shader: "truchet_weave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 17/50: moire_grid.frag (Energetic) ---
+  - start: "06:24"
+    artist: "moire_grid.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Grid line frequency"
+    shader: "moire_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:28"
+    artist: "moire_grid.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Grid line frequency"
+    shader: "moire_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:32"
+    artist: "moire_grid.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Angular interference offset"
+    shader: "moire_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:36"
+    artist: "moire_grid.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Angular interference offset"
+    shader: "moire_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:40"
+    artist: "moire_grid.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette shift"
+    shader: "moire_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "06:44"
+    artist: "moire_grid.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette shift"
+    shader: "moire_grid.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 18/50: mandelbox_flythrough.frag (Energetic) ---
+  - start: "06:48"
+    artist: "mandelbox_flythrough.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Fractal folding scale"
+    shader: "mandelbox_flythrough.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:52"
+    artist: "mandelbox_flythrough.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Fractal folding scale"
+    shader: "mandelbox_flythrough.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "06:56"
+    artist: "mandelbox_flythrough.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Flythrough speed"
+    shader: "mandelbox_flythrough.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:00"
+    artist: "mandelbox_flythrough.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Flythrough speed"
+    shader: "mandelbox_flythrough.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:04"
+    artist: "mandelbox_flythrough.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Neon glow palette shift"
+    shader: "mandelbox_flythrough.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "07:08"
+    artist: "mandelbox_flythrough.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Neon glow palette shift"
+    shader: "mandelbox_flythrough.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 19/50: kifs_crystal.frag (Energetic) ---
+  - start: "07:12"
+    artist: "kifs_crystal.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Mirror fold angle"
+    shader: "kifs_crystal.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:16"
+    artist: "kifs_crystal.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Mirror fold angle"
+    shader: "kifs_crystal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:20"
+    artist: "kifs_crystal.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Rotation speed"
+    shader: "kifs_crystal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:24"
+    artist: "kifs_crystal.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Rotation speed"
+    shader: "kifs_crystal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:28"
+    artist: "kifs_crystal.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Prismatic dispersion shift"
+    shader: "kifs_crystal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "07:32"
+    artist: "kifs_crystal.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Prismatic dispersion shift"
+    shader: "kifs_crystal.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 20/50: crt_scanline_matrix.frag (Energetic) ---
+  - start: "07:36"
+    artist: "crt_scanline_matrix.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — CRT barrel curvature"
+    shader: "crt_scanline_matrix.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:40"
+    artist: "crt_scanline_matrix.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — CRT barrel curvature"
+    shader: "crt_scanline_matrix.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:44"
+    artist: "crt_scanline_matrix.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Chromatic split strength"
+    shader: "crt_scanline_matrix.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:48"
+    artist: "crt_scanline_matrix.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Chromatic split strength"
+    shader: "crt_scanline_matrix.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "07:52"
+    artist: "crt_scanline_matrix.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Phosphor palette shift"
+    shader: "crt_scanline_matrix.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "07:56"
+    artist: "crt_scanline_matrix.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Phosphor palette shift"
+    shader: "crt_scanline_matrix.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 21/50: video_synth.frag (Energetic) ---
+  - start: "08:00"
+    artist: "video_synth.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Raster displacement amplitude"
+    shader: "video_synth.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:04"
+    artist: "video_synth.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Raster displacement amplitude"
+    shader: "video_synth.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:08"
+    artist: "video_synth.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Feedback trail persistence"
+    shader: "video_synth.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:12"
+    artist: "video_synth.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Feedback trail persistence"
+    shader: "video_synth.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:16"
+    artist: "video_synth.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Video synth hue shift"
+    shader: "video_synth.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "08:20"
+    artist: "video_synth.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Video synth hue shift"
+    shader: "video_synth.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 22/50: neon_ocean.frag (Energetic) ---
+  - start: "08:24"
+    artist: "neon_ocean.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Wave choppiness / height"
+    shader: "neon_ocean.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:28"
+    artist: "neon_ocean.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Wave choppiness / height"
+    shader: "neon_ocean.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:32"
+    artist: "neon_ocean.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Forward travel speed"
+    shader: "neon_ocean.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:36"
+    artist: "neon_ocean.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Forward travel speed"
+    shader: "neon_ocean.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:40"
+    artist: "neon_ocean.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Sky & reflection palette shift"
+    shader: "neon_ocean.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "08:44"
+    artist: "neon_ocean.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Sky & reflection palette shift"
+    shader: "neon_ocean.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 23/50: menger_sponge.frag (Energetic) ---
+  - start: "08:48"
+    artist: "menger_sponge.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Camera forward speed"
+    shader: "menger_sponge.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:52"
+    artist: "menger_sponge.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Camera forward speed"
+    shader: "menger_sponge.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "08:56"
+    artist: "menger_sponge.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Lattice warp / twist"
+    shader: "menger_sponge.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:00"
+    artist: "menger_sponge.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Lattice warp / twist"
+    shader: "menger_sponge.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:04"
+    artist: "menger_sponge.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Accent palette shift"
+    shader: "menger_sponge.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "09:08"
+    artist: "menger_sponge.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Accent palette shift"
+    shader: "menger_sponge.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 24/50: solar_flare.frag (Energetic) ---
+  - start: "09:12"
+    artist: "solar_flare.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Corona turbulence intensity"
+    shader: "solar_flare.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:16"
+    artist: "solar_flare.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Corona turbulence intensity"
+    shader: "solar_flare.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:20"
+    artist: "solar_flare.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Flare radius scale"
+    shader: "solar_flare.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:24"
+    artist: "solar_flare.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Flare radius scale"
+    shader: "solar_flare.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:28"
+    artist: "solar_flare.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Plasma temperature (amber/gold ↔ cyan/violet)"
+    shader: "solar_flare.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "09:32"
+    artist: "solar_flare.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Plasma temperature (amber/gold ↔ cyan/violet)"
+    shader: "solar_flare.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 25/50: lightning_arcs.frag (Energetic) ---
+  - start: "09:36"
+    artist: "lightning_arcs.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Arc jitter intensity"
+    shader: "lightning_arcs.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:40"
+    artist: "lightning_arcs.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Arc jitter intensity"
+    shader: "lightning_arcs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:44"
+    artist: "lightning_arcs.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Branch count (2–5)"
+    shader: "lightning_arcs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:48"
+    artist: "lightning_arcs.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Branch count (2–5)"
+    shader: "lightning_arcs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "09:52"
+    artist: "lightning_arcs.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Plasma hue shift (electric blue ↔ violet/amber)"
+    shader: "lightning_arcs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "09:56"
+    artist: "lightning_arcs.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Plasma hue shift (electric blue ↔ violet/amber)"
+    shader: "lightning_arcs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 26/50: matrix_rain.frag (Energetic) ---
+  - start: "10:00"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Column density"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:04"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Column density"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:08"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Rain fall speed"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:12"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Rain fall speed"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:16"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Glyph tint (green ↔ cyan/magenta)"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "10:20"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Glyph tint (green ↔ cyan/magenta)"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 27/50: isometric_city.frag (Energetic) ---
+  - start: "10:24"
+    artist: "isometric_city.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — City grid scale"
+    shader: "isometric_city.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:28"
+    artist: "isometric_city.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — City grid scale"
+    shader: "isometric_city.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:32"
+    artist: "isometric_city.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Flyover direction (0–180°)"
+    shader: "isometric_city.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:36"
+    artist: "isometric_city.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Flyover direction (0–180°)"
+    shader: "isometric_city.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:40"
+    artist: "isometric_city.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Neon district palette shift"
+    shader: "isometric_city.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "10:44"
+    artist: "isometric_city.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Neon district palette shift"
+    shader: "isometric_city.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 28/50: op_art_wave.frag (Energetic) ---
+  - start: "10:48"
+    artist: "op_art_wave.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Stripe density"
+    shader: "op_art_wave.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:52"
+    artist: "op_art_wave.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Stripe density"
+    shader: "op_art_wave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "10:56"
+    artist: "op_art_wave.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Sphere bulge strength"
+    shader: "op_art_wave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:00"
+    artist: "op_art_wave.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Sphere bulge strength"
+    shader: "op_art_wave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:04"
+    artist: "op_art_wave.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Tint shift (monochrome ↔ duotone neon)"
+    shader: "op_art_wave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "11:08"
+    artist: "op_art_wave.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Tint shift (monochrome ↔ duotone neon)"
+    shader: "op_art_wave.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 29/50: hyperspace_stars.frag (Energetic) ---
+  - start: "11:12"
+    artist: "hyperspace_stars.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Travel speed"
+    shader: "hyperspace_stars.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:16"
+    artist: "hyperspace_stars.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Travel speed"
+    shader: "hyperspace_stars.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:20"
+    artist: "hyperspace_stars.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Star trail length (0 = pinpoint stars, 1 = long warp trails)"
+    shader: "hyperspace_stars.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:24"
+    artist: "hyperspace_stars.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Star trail length (0 = pinpoint stars, 1 = long warp trails)"
+    shader: "hyperspace_stars.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:28"
+    artist: "hyperspace_stars.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Color temperature (classic white/blue ↔ cyan/magenta)"
+    shader: "hyperspace_stars.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "11:32"
+    artist: "hyperspace_stars.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Color temperature (classic white/blue ↔ cyan/magenta)"
+    shader: "hyperspace_stars.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 30/50: bouncing_ball.frag (Energetic) ---
+  - start: "11:36"
+    artist: "bouncing_ball.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Bounce speed / tempo"
+    shader: "bouncing_ball.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:40"
+    artist: "bouncing_ball.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Bounce speed / tempo"
+    shader: "bouncing_ball.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:44"
+    artist: "bouncing_ball.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Ball radius scale"
+    shader: "bouncing_ball.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:48"
+    artist: "bouncing_ball.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Ball radius scale"
+    shader: "bouncing_ball.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "11:52"
+    artist: "bouncing_ball.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette shift (classic Amiga red/white ↔ neon cyan/magenta)"
+    shader: "bouncing_ball.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "11:56"
+    artist: "bouncing_ball.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette shift (classic Amiga red/white ↔ neon cyan/magenta)"
+    shader: "bouncing_ball.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 31/50: pulsing_checkerboard.frag (Energetic) ---
+  - start: "12:00"
+    artist: "pulsing_checkerboard.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Rotation speed"
+    shader: "pulsing_checkerboard.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:04"
+    artist: "pulsing_checkerboard.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Rotation speed"
+    shader: "pulsing_checkerboard.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:08"
+    artist: "pulsing_checkerboard.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Checkerboard density / scale"
+    shader: "pulsing_checkerboard.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:12"
+    artist: "pulsing_checkerboard.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Checkerboard density / scale"
+    shader: "pulsing_checkerboard.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:16"
+    artist: "pulsing_checkerboard.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Palette shift (monochrome ↔ neon duotone)"
+    shader: "pulsing_checkerboard.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "12:20"
+    artist: "pulsing_checkerboard.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Palette shift (monochrome ↔ neon duotone)"
+    shader: "pulsing_checkerboard.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 32/50: aurora_nebula.frag (Calm) ---
+  - start: "12:24"
+    artist: "aurora_nebula.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Nebula warp intensity"
+    shader: "aurora_nebula.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:28"
+    artist: "aurora_nebula.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Nebula warp intensity"
+    shader: "aurora_nebula.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:32"
+    artist: "aurora_nebula.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Aurora curtain spread"
+    shader: "aurora_nebula.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:36"
+    artist: "aurora_nebula.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Aurora curtain spread"
+    shader: "aurora_nebula.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:40"
+    artist: "aurora_nebula.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Color balance (emerald ↔ violet)"
+    shader: "aurora_nebula.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "12:44"
+    artist: "aurora_nebula.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Color balance (emerald ↔ violet)"
+    shader: "aurora_nebula.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 33/50: metaballs.frag (Calm) ---
+  - start: "12:48"
+    artist: "metaballs.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Blob radius scale"
+    shader: "metaballs.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:52"
+    artist: "metaballs.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Blob radius scale"
+    shader: "metaballs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "12:56"
+    artist: "metaballs.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Orbit spread"
+    shader: "metaballs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:00"
+    artist: "metaballs.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Orbit spread"
+    shader: "metaballs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:04"
+    artist: "metaballs.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Palette phase offset"
+    shader: "metaballs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "13:08"
+    artist: "metaballs.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Palette phase offset"
+    shader: "metaballs.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 34/50: starfield.frag (Calm) ---
+  - start: "13:12"
+    artist: "starfield.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Warp speed multiplier"
+    shader: "starfield.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:16"
+    artist: "starfield.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Warp speed multiplier"
+    shader: "starfield.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:20"
+    artist: "starfield.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Camera roll rate"
+    shader: "starfield.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:24"
+    artist: "starfield.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Camera roll rate"
+    shader: "starfield.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:28"
+    artist: "starfield.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Streak intensity"
+    shader: "starfield.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "13:32"
+    artist: "starfield.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Streak intensity"
+    shader: "starfield.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 35/50: oscilloscope.frag (Calm) ---
+  - start: "13:36"
+    artist: "oscilloscope.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Lissajous X harmonic ratio (2–5)"
+    shader: "oscilloscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:40"
+    artist: "oscilloscope.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Lissajous X harmonic ratio (2–5)"
+    shader: "oscilloscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:44"
+    artist: "oscilloscope.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Polar ring radius"
+    shader: "oscilloscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:48"
+    artist: "oscilloscope.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Polar ring radius"
+    shader: "oscilloscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "13:52"
+    artist: "oscilloscope.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Phosphor hue shift (green ↔ cyan)"
+    shader: "oscilloscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "13:56"
+    artist: "oscilloscope.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Phosphor hue shift (green ↔ cyan)"
+    shader: "oscilloscope.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 36/50: ember_gate.frag (Calm) ---
+  - start: "14:00"
+    artist: "ember_gate.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Portal ring radius"
+    shader: "ember_gate.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:04"
+    artist: "ember_gate.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Portal ring radius"
+    shader: "ember_gate.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:08"
+    artist: "ember_gate.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Turbulence distortion"
+    shader: "ember_gate.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:12"
+    artist: "ember_gate.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Turbulence distortion"
+    shader: "ember_gate.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:16"
+    artist: "ember_gate.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Ember color mix (magenta ↔ amber)"
+    shader: "ember_gate.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "14:20"
+    artist: "ember_gate.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Ember color mix (magenta ↔ amber)"
+    shader: "ember_gate.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 37/50: liquid_chrome.frag (Calm) ---
+  - start: "14:24"
+    artist: "liquid_chrome.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Domain warp swirl intensity"
+    shader: "liquid_chrome.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:28"
+    artist: "liquid_chrome.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Domain warp swirl intensity"
+    shader: "liquid_chrome.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:32"
+    artist: "liquid_chrome.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Iridescent film frequency"
+    shader: "liquid_chrome.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:36"
+    artist: "liquid_chrome.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Iridescent film frequency"
+    shader: "liquid_chrome.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:40"
+    artist: "liquid_chrome.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Spectrum phase shift"
+    shader: "liquid_chrome.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "14:44"
+    artist: "liquid_chrome.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Spectrum phase shift"
+    shader: "liquid_chrome.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 38/50: caustics.frag (Calm) ---
+  - start: "14:48"
+    artist: "caustics.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Caustic cell scale"
+    shader: "caustics.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:52"
+    artist: "caustics.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Caustic cell scale"
+    shader: "caustics.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "14:56"
+    artist: "caustics.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Caustic web sharpness"
+    shader: "caustics.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:00"
+    artist: "caustics.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Caustic web sharpness"
+    shader: "caustics.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:04"
+    artist: "caustics.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Water tint (teal ↔ indigo)"
+    shader: "caustics.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "15:08"
+    artist: "caustics.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Water tint (teal ↔ indigo)"
+    shader: "caustics.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 39/50: volumetric_clouds.frag (Calm) ---
+  - start: "15:12"
+    artist: "volumetric_clouds.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Cloud billow scale"
+    shader: "volumetric_clouds.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:16"
+    artist: "volumetric_clouds.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Cloud billow scale"
+    shader: "volumetric_clouds.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:20"
+    artist: "volumetric_clouds.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Drift speed"
+    shader: "volumetric_clouds.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:24"
+    artist: "volumetric_clouds.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Drift speed"
+    shader: "volumetric_clouds.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:28"
+    artist: "volumetric_clouds.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Internal glow (amber ↔ violet/cyan)"
+    shader: "volumetric_clouds.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "15:32"
+    artist: "volumetric_clouds.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Internal glow (amber ↔ violet/cyan)"
+    shader: "volumetric_clouds.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 40/50: reaction_diffusion.frag (Calm) ---
+  - start: "15:36"
+    artist: "reaction_diffusion.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Diffusion spread"
+    shader: "reaction_diffusion.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:40"
+    artist: "reaction_diffusion.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Diffusion spread"
+    shader: "reaction_diffusion.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:44"
+    artist: "reaction_diffusion.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Advection swirl speed"
+    shader: "reaction_diffusion.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:48"
+    artist: "reaction_diffusion.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Advection swirl speed"
+    shader: "reaction_diffusion.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "15:52"
+    artist: "reaction_diffusion.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Organic color tint shift"
+    shader: "reaction_diffusion.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "15:56"
+    artist: "reaction_diffusion.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Organic color tint shift"
+    shader: "reaction_diffusion.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 41/50: oil_slick.frag (Calm) ---
+  - start: "16:00"
+    artist: "oil_slick.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Domain warp intensity"
+    shader: "oil_slick.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:04"
+    artist: "oil_slick.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Domain warp intensity"
+    shader: "oil_slick.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:08"
+    artist: "oil_slick.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Flow drift speed"
+    shader: "oil_slick.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:12"
+    artist: "oil_slick.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Flow drift speed"
+    shader: "oil_slick.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:16"
+    artist: "oil_slick.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Marble palette shift"
+    shader: "oil_slick.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "16:20"
+    artist: "oil_slick.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Marble palette shift"
+    shader: "oil_slick.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 42/50: accretion_disk.frag (Calm) ---
+  - start: "16:24"
+    artist: "accretion_disk.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Event horizon radius"
+    shader: "accretion_disk.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:28"
+    artist: "accretion_disk.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Event horizon radius"
+    shader: "accretion_disk.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:32"
+    artist: "accretion_disk.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Disk swirl speed"
+    shader: "accretion_disk.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:36"
+    artist: "accretion_disk.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Disk swirl speed"
+    shader: "accretion_disk.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:40"
+    artist: "accretion_disk.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Disk color temperature (amber ↔ violet/cyan)"
+    shader: "accretion_disk.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "16:44"
+    artist: "accretion_disk.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Disk color temperature (amber ↔ violet/cyan)"
+    shader: "accretion_disk.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 43/50: water_ripples.frag (Calm) ---
+  - start: "16:48"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Ripple spatial frequency"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:52"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Ripple spatial frequency"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "16:56"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Wave propagation speed"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:00"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Wave propagation speed"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:04"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Water tint (teal ↔ sapphire/violet)"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "17:08"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Water tint (teal ↔ sapphire/violet)"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 44/50: sacred_mandala.frag (Calm) ---
+  - start: "17:12"
+    artist: "sacred_mandala.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Petal symmetry count (3–12)"
+    shader: "sacred_mandala.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:16"
+    artist: "sacred_mandala.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Petal symmetry count (3–12)"
+    shader: "sacred_mandala.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:20"
+    artist: "sacred_mandala.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Breathing zoom factor"
+    shader: "sacred_mandala.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:24"
+    artist: "sacred_mandala.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Breathing zoom factor"
+    shader: "sacred_mandala.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:28"
+    artist: "sacred_mandala.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Palette shift (gold/cyan ↔ rose/violet)"
+    shader: "sacred_mandala.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "17:32"
+    artist: "sacred_mandala.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Palette shift (gold/cyan ↔ rose/violet)"
+    shader: "sacred_mandala.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 45/50: flow_ribbons.frag (Calm) ---
+  - start: "17:36"
+    artist: "flow_ribbons.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Curl flow frequency"
+    shader: "flow_ribbons.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:40"
+    artist: "flow_ribbons.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Curl flow frequency"
+    shader: "flow_ribbons.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:44"
+    artist: "flow_ribbons.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Ribbon trail persistence"
+    shader: "flow_ribbons.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:48"
+    artist: "flow_ribbons.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Ribbon trail persistence"
+    shader: "flow_ribbons.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "17:52"
+    artist: "flow_ribbons.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Ink palette shift"
+    shader: "flow_ribbons.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "17:56"
+    artist: "flow_ribbons.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Ink palette shift"
+    shader: "flow_ribbons.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 46/50: stained_glass.frag (Calm) ---
+  - start: "18:00"
+    artist: "stained_glass.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Pane density scale"
+    shader: "stained_glass.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:04"
+    artist: "stained_glass.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Pane density scale"
+    shader: "stained_glass.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:08"
+    artist: "stained_glass.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Sunlight drift speed"
+    shader: "stained_glass.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:12"
+    artist: "stained_glass.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Sunlight drift speed"
+    shader: "stained_glass.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:16"
+    artist: "stained_glass.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Glass palette shift"
+    shader: "stained_glass.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "18:20"
+    artist: "stained_glass.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Glass palette shift"
+    shader: "stained_glass.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 47/50: halftone_dots.frag (Calm) ---
+  - start: "18:24"
+    artist: "halftone_dots.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Dot screen density"
+    shader: "halftone_dots.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:28"
+    artist: "halftone_dots.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Dot screen density"
+    shader: "halftone_dots.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:32"
+    artist: "halftone_dots.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Gradient drift speed"
+    shader: "halftone_dots.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:36"
+    artist: "halftone_dots.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Gradient drift speed"
+    shader: "halftone_dots.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:40"
+    artist: "halftone_dots.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Pop-art palette shift"
+    shader: "halftone_dots.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "18:44"
+    artist: "halftone_dots.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Pop-art palette shift"
+    shader: "halftone_dots.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 48/50: strange_attractor.frag (Calm) ---
+  - start: "18:48"
+    artist: "strange_attractor.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Attractor harmonic warp"
+    shader: "strange_attractor.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:52"
+    artist: "strange_attractor.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Attractor harmonic warp"
+    shader: "strange_attractor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "18:56"
+    artist: "strange_attractor.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Trail persistence"
+    shader: "strange_attractor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:00"
+    artist: "strange_attractor.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Trail persistence"
+    shader: "strange_attractor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:04"
+    artist: "strange_attractor.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Phase-space palette shift"
+    shader: "strange_attractor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "19:08"
+    artist: "strange_attractor.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Phase-space palette shift"
+    shader: "strange_attractor.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 49/50: hyperbolic_tile.frag (Calm) ---
+  - start: "19:12"
+    artist: "hyperbolic_tile.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Hyperbolic ring density"
+    shader: "hyperbolic_tile.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:16"
+    artist: "hyperbolic_tile.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Hyperbolic ring density"
+    shader: "hyperbolic_tile.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:20"
+    artist: "hyperbolic_tile.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Rotation & breathing speed"
+    shader: "hyperbolic_tile.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:24"
+    artist: "hyperbolic_tile.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Rotation & breathing speed"
+    shader: "hyperbolic_tile.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:28"
+    artist: "hyperbolic_tile.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Palette shift"
+    shader: "hyperbolic_tile.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "19:32"
+    artist: "hyperbolic_tile.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Palette shift"
+    shader: "hyperbolic_tile.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}
+
+  # --- 50/50: rainbow_prism.frag (Calm) ---
+  - start: "19:36"
+    artist: "rainbow_prism.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Multi-axis rotation speed"
+    shader: "rainbow_prism.frag"
+    transition: "dissolve"
+    transition_duration: 0.5
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:40"
+    artist: "rainbow_prism.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Multi-axis rotation speed"
+    shader: "rainbow_prism.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:44"
+    artist: "rainbow_prism.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Rainbow spectrum cycle speed"
+    shader: "rainbow_prism.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:48"
+    artist: "rainbow_prism.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Rainbow spectrum cycle speed"
+    shader: "rainbow_prism.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "19:52"
+    artist: "rainbow_prism.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Shape morph (rounded cube ↔ faceted octahedron)"
+    shader: "rainbow_prism.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "19:56"
+    artist: "rainbow_prism.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Shape morph (rounded cube ↔ faceted octahedron)"
+    shader: "rainbow_prism.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}

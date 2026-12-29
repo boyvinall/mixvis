@@ -256,3 +256,144 @@ func TestCompositeStyleSwitching(t *testing.T) {
 		t.Fatal("expected circular style to draw in top half")
 	}
 }
+
+func TestCardWidthAdaptsToTrackDetails(t *testing.T) {
+	const w, h = 1920, 1080
+	tracks := []config.Track{
+		{StartSec: 0, Artist: "Orbital", Title: "Doctor?"},
+		{StartSec: 60, Artist: "Golden Girls", Title: "Kinetic (Hybrid's Audiopyrotechnix Mix)"},
+		{StartSec: 120, Artist: "Artist", Title: "An Extremely Long Track Title That Exceeds The Entire Frame Width Even At Full 1080p Resolution And Must Still Clamp Cleanly With Ellipsis"},
+	}
+
+	ov, err := New(w, h, config.OverlayConfig{WaveformStyle: "mirrored_bars", Position: "bottom"}, tracks)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+
+	layout := computeCardLayout(w, h, "bottom")
+	minTotalW := int(math.Ceil(layout.cardW + 2*layout.shadowPad))
+	maxTotalW := int(math.Ceil(layout.maxCardW + 2*layout.shadowPad))
+
+	shortW := ov.cards[trackKey(tracks[0])].Bounds().Dx()
+	longW := ov.cards[trackKey(tracks[1])].Bounds().Dx()
+	hugeW := ov.cards[trackKey(tracks[2])].Bounds().Dx()
+
+	if shortW != minTotalW {
+		t.Fatalf("expected short card width %d, got %d", minTotalW, shortW)
+	}
+	if longW <= minTotalW {
+		t.Fatalf("expected long card width > %d to avoid truncation, got %d", minTotalW, longW)
+	}
+	if longW >= maxTotalW {
+		t.Fatalf("expected long card width < %d, got %d", maxTotalW, longW)
+	}
+	if hugeW != maxTotalW {
+		t.Fatalf("expected huge card width clamped to %d, got %d", maxTotalW, hugeW)
+	}
+}
+
+func TestMirrorSpectrumDropsTopThirdAndMirrors(t *testing.T) {
+	w := &waveformRenderer{}
+	raw := []float32{1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.0, 0.0, 0.0, 0.0}
+	got := w.mirrorSpectrum(raw)
+	if len(got) != len(raw) {
+		t.Fatalf("expected len %d, got %d", len(raw), len(got))
+	}
+	// Outer edges must be active (not the dropped zero tail) and symmetric.
+	if got[0] != got[len(got)-1] {
+		t.Fatalf("expected symmetric edges, got left=%v right=%v", got[0], got[len(got)-1])
+	}
+	if got[0] <= 0.1 || got[len(got)-1] <= 0.1 {
+		t.Fatalf("expected active edge bars after dropping top third, got left=%v right=%v", got[0], got[len(got)-1])
+	}
+	// Entire output must be left/right symmetric.
+	for i := 0; i < len(got)/2; i++ {
+		j := len(got) - 1 - i
+		if got[i] != got[j] {
+			t.Fatalf("expected symmetry at %d/%d: %v != %v", i, j, got[i], got[j])
+		}
+	}
+	// Center bins should hold the lowest (strongest) frequency bin.
+	mid := len(got) / 2
+	if got[mid-1] != raw[0] || got[mid] != raw[0] {
+		t.Fatalf("expected center bins to equal raw[0]=%v, got %v and %v", raw[0], got[mid-1], got[mid])
+	}
+}
+
+func TestCompositeWithTransition(t *testing.T) {
+	modes := []string{
+		"dissolve",
+		"noise_dissolve",
+		"radial",
+		"wipe",
+		"wipe_vertical",
+		"wipe_diagonal",
+		"zoom_blur",
+		"pixelate",
+		"swirl",
+		"blinds",
+	}
+
+	const w, h = 160, 90
+	track := config.Track{StartSec: 0, Artist: "DJ Test", Title: "Transition Track"}
+	af := audio.FrameData{
+		Beat:     0.6,
+		Waveform: sampleWaveform(32),
+		Spectrum: sampleWaveform(32),
+	}
+	base := opaqueBuffer(w, h, color.RGBA{R: 10, G: 12, B: 18, A: 255})
+
+	for _, mode := range modes {
+		t.Run(mode, func(t *testing.T) {
+			ov, err := New(w, h, config.OverlayConfig{WaveformStyle: "line", Position: "bottom"}, []config.Track{track})
+			if err != nil {
+				t.Fatalf("New: %v", err)
+			}
+
+			buf0 := append([]byte(nil), base...)
+			bufMid := append([]byte(nil), base...)
+			buf1 := append([]byte(nil), base...)
+
+			ov.CompositeWithTransition(buf0, track, af, 0, WaveformTransition{
+				FromStyle: "line",
+				ToStyle:   "circular",
+				Mode:      mode,
+				Progress:  0.0,
+			})
+			ov.CompositeWithTransition(bufMid, track, af, 0, WaveformTransition{
+				FromStyle: "line",
+				ToStyle:   "circular",
+				Mode:      mode,
+				Progress:  0.5,
+			})
+			ov.CompositeWithTransition(buf1, track, af, 0, WaveformTransition{
+				FromStyle: "line",
+				ToStyle:   "circular",
+				Mode:      mode,
+				Progress:  1.0,
+			})
+
+			// At progress=0.0, line only draws in the bottom half.
+			if regionDiff(base, buf0, w, 0, 0, w, h/2) != 0 {
+				t.Fatalf("%s p=0.0 expected no top-half changes for line", mode)
+			}
+			// At progress=1.0, circular draws in both halves.
+			if regionDiff(base, buf1, w, 0, 0, w, h/2) == 0 {
+				t.Fatalf("%s p=1.0 expected top-half changes for circular", mode)
+			}
+			// At progress=0.5, output should differ from both endpoints.
+			if countChangedPixels(buf0, bufMid) == 0 {
+				t.Fatalf("%s p=0.5 expected difference from p=0.0", mode)
+			}
+			if countChangedPixels(buf1, bufMid) == 0 {
+				t.Fatalf("%s p=0.5 expected difference from p=1.0", mode)
+			}
+			// Secondary state should be promoted seamlessly when transitioning ends.
+			bufAfter := append([]byte(nil), base...)
+			ov.CompositeWithStyle(bufAfter, track, af, 0, "circular")
+			if ov.wave.primary.lastStyle != "circular" {
+				t.Fatalf("%s expected primary.lastStyle=circular after promotion, got %q", mode, ov.wave.primary.lastStyle)
+			}
+		})
+	}
+}

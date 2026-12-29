@@ -10,7 +10,7 @@ uniform float uMid;
 uniform float uHigh;
 uniform float uBeat;
 uniform float uParam1; // City grid scale
-uniform float uParam2; // Flyover scroll speed
+uniform float uParam2; // Flyover direction (0..1 -> 0..180 deg)
 uniform float uParam3; // Neon district palette shift
 
 const float TAU = 6.28318530718;
@@ -35,9 +35,11 @@ void main() {
 
     // Isometric projection matrix.
     float scale = mix(3.2, 6.2, uParam1);
-    float speed = mix(0.35, 1.1, uParam2);
+    float angle = uParam2 * 3.14159265359;
+    float speed = 0.85;
+    vec2 dir = vec2(cos(angle), sin(angle));
     vec2 iso = mat2(1.0, -1.0, 0.5, 0.5) * p * scale;
-    iso += vec2(uTime * speed, uTime * speed * 0.5);
+    iso += dir * (uTime * speed);
 
     vec2 id = floor(iso);
     vec2 f = fract(iso);
@@ -55,12 +57,12 @@ void main() {
     vec2 winUV = fract(f * vec2(5.0, 4.0));
     float win = step(0.32, winUV.x) * step(0.32, winUV.y) * step(0.55, hash21(floor(f * vec2(5.0, 4.0)) + id * 3.1));
 
-    vec3 neon = palette(uParam3 + rnd * 0.55 + uTime * 0.05);
+    vec3 neon = palette(uParam3 * 0.5 + rnd * 0.55 + uTime * 0.05);
     vec3 col = vec3(0.02, 0.02, 0.055);
 
     // Street grid glow.
     float street = smoothstep(0.08, 0.01, min(edgeD.x, edgeD.y));
-    col += palette(uParam3 + 0.45) * street * (0.18 + 0.22 * uMid);
+    col += palette(uParam3 * 0.5 + 0.45) * street * (0.18 + 0.22 * uMid);
 
     // Extruded rooftop shading.
     col += mix(vec3(0.05, 0.06, 0.14), neon * 0.35, h) * roofFill;

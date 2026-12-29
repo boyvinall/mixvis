@@ -10,20 +10,38 @@ import (
 )
 
 const (
-	waveAttack = 0.55
-	waveDecay  = 0.82
-	peakDecay  = 0.94
+	waveAttack     = 0.55
+	waveDecay      = 0.82
+	peakDecay      = 0.94
+	scrollBarCount = 90  // ~1.5s per side at 60 fps, mirrored left/right from center
 )
+
+type scrollSample struct {
+	amp float64
+	r   float64
+	g   float64
+	b   float64
+}
+
+type waveState struct {
+	lastStyle  string
+	smooth     []float64
+	peaks      []float64
+	scroll     []scrollSample // Ring buffer of recent frame amplitudes & band colors
+	scrollHead int
+}
 
 type waveformRenderer struct {
 	width     int
 	height    int
 	scale     float64
 	style     string
-	lastStyle string
 	pos       string
-	smooth    []float64
-	peaks     []float64
+	primary   waveState
+	secondary waveState
+	bufA      []byte
+	bufB      []byte
+	specBuf   []float32
 }
 
 func newWaveformRenderer(width, height int, cfg config.OverlayConfig) *waveformRenderer {
@@ -44,31 +62,73 @@ func waveformBandHeight(frameH int, scale float64) float64 {
 	return math.Min(math.Round(116*scale), float64(frameH)*0.22)
 }
 
-func (w *waveformRenderer) ensureLen(n int) {
-	if len(w.smooth) != n {
-		w.smooth = make([]float64, n)
-		w.peaks = make([]float64, n)
+func (st *waveState) ensureLen(n int) {
+	if len(st.smooth) != n {
+		st.smooth = make([]float64, n)
+		st.peaks = make([]float64, n)
 	}
 }
 
-func (w *waveformRenderer) update(raw []float32) {
+func (st *waveState) update(raw []float32) {
 	n := len(raw)
-	w.ensureLen(n)
+	st.ensureLen(n)
 	for i := 0; i < n; i++ {
 		v := clamp01(float64(raw[i]))
-		if v > w.smooth[i] {
-			w.smooth[i] += waveAttack * (v - w.smooth[i])
+		if v > st.smooth[i] {
+			st.smooth[i] += waveAttack * (v - st.smooth[i])
 		} else {
-			w.smooth[i] *= waveDecay
-			if v > w.smooth[i] {
-				w.smooth[i] = v
+			st.smooth[i] *= waveDecay
+			if v > st.smooth[i] {
+				st.smooth[i] = v
 			}
 		}
-		if w.smooth[i] >= w.peaks[i] {
-			w.peaks[i] = w.smooth[i]
+		if st.smooth[i] >= st.peaks[i] {
+			st.peaks[i] = st.smooth[i]
 		} else {
-			w.peaks[i] = math.Max(w.smooth[i], w.peaks[i]*peakDecay)
+			st.peaks[i] = math.Max(st.smooth[i], st.peaks[i]*peakDecay)
 		}
+	}
+}
+
+func (st *waveState) pushScroll(s scrollSample) {
+	if len(st.scroll) != scrollBarCount {
+		st.scroll = make([]scrollSample, scrollBarCount)
+		st.scrollHead = 0
+	}
+	st.scroll[st.scrollHead] = s
+	st.scrollHead = (st.scrollHead + 1) % scrollBarCount
+}
+
+func frameScrollSample(af audio.FrameData) scrollSample {
+	var peak float64
+	for _, v := range af.Waveform {
+		if fv := float64(v); fv > peak {
+			peak = fv
+		}
+	}
+	amp := clamp01(0.35*af.RMS + 0.65*peak)
+
+	// Blend band colors like a DJ deck RGB waveform:
+	// bass -> warm coral/magenta, mid -> electric violet, high -> crisp cyan.
+	bass := clamp01(af.Bass)
+	mid := clamp01(af.Mid)
+	high := clamp01(af.High)
+	total := bass + mid + high
+	var r, g, b float64
+	if total < 1e-4 {
+		r, g, b = 0.25, 0.78, 1.0
+	} else {
+		wb, wm, wh := bass/total, mid/total, high/total
+		r = wb*1.00 + wm*0.58 + wh*0.18
+		g = wb*0.24 + wm*0.36 + wh*0.92
+		b = wb*0.58 + wm*1.00 + wh*1.00
+	}
+	lift := 0.22 * amp * amp
+	return scrollSample{
+		amp: amp,
+		r:   clamp01(r + lift),
+		g:   clamp01(g + lift),
+		b:   clamp01(b + lift),
 	}
 }
 
@@ -76,10 +136,54 @@ func (w *waveformRenderer) draw(rgba []byte, af audio.FrameData, style string) {
 	if style == "" {
 		style = w.style
 	}
-	if style != w.lastStyle {
-		w.smooth = nil
-		w.peaks = nil
-		w.lastStyle = style
+	// If the previous frame was a transition targeting this style, promote the
+	// already-smoothed secondary state so there is no jump at the handoff.
+	if style == w.secondary.lastStyle && style != w.primary.lastStyle {
+		w.primary, w.secondary = w.secondary, w.primary
+	}
+	w.drawOn(rgba, af, style, &w.primary)
+}
+
+func (w *waveformRenderer) drawTransition(rgba []byte, af audio.FrameData, fromStyle, toStyle, mode string, progress float64) {
+	if fromStyle == "" {
+		fromStyle = w.style
+	}
+	if toStyle == "" {
+		toStyle = w.style
+	}
+	if fromStyle == toStyle {
+		w.draw(rgba, af, fromStyle)
+		return
+	}
+
+	p := clamp01(progress)
+	nBytes := w.width * w.height * 4
+	if len(w.bufA) < nBytes {
+		w.bufA = make([]byte, nBytes)
+	} else {
+		clear(w.bufA[:nBytes])
+	}
+	if len(w.bufB) < nBytes {
+		w.bufB = make([]byte, nBytes)
+	} else {
+		clear(w.bufB[:nBytes])
+	}
+
+	w.drawOn(w.bufA[:nBytes], af, fromStyle, &w.primary)
+	w.drawOn(w.bufB[:nBytes], af, toStyle, &w.secondary)
+	blendWaveformBuffers(rgba, w.bufA[:nBytes], w.bufB[:nBytes], w.width, w.height, mode, p)
+}
+
+func (w *waveformRenderer) drawOn(rgba []byte, af audio.FrameData, style string, st *waveState) {
+	if style == "" {
+		style = w.style
+	}
+	if style != st.lastStyle {
+		st.smooth = nil
+		st.peaks = nil
+		st.scroll = nil
+		st.scrollHead = 0
+		st.lastStyle = style
 	}
 	if style == "none" {
 		return
@@ -87,12 +191,16 @@ func (w *waveformRenderer) draw(rgba []byte, af audio.FrameData, style string) {
 
 	raw := af.Waveform
 	if style == "spectrum" {
-		raw = af.Spectrum
+		raw = w.mirrorSpectrum(af.Spectrum)
 	}
 	if len(raw) == 0 {
 		return
 	}
-	w.update(raw)
+	if style == "mirrored_bars" || (style != "line" && style != "bars" && style != "spectrum" && style != "circular") {
+		st.pushScroll(frameScrollSample(af))
+	} else {
+		st.update(raw)
+	}
 
 	pm := gg.NewPixmapFromBuffer(rgba, w.width, w.height)
 	dc := gg.NewContextForPixmap(pm)
@@ -117,73 +225,63 @@ func (w *waveformRenderer) draw(rgba []byte, af audio.FrameData, style string) {
 
 	switch style {
 	case "line":
-		w.drawLine(dc, marginX, spanW, centerY, maxHalfH, af.Beat)
+		w.drawLine(dc, st, marginX, spanW, centerY, maxHalfH, af.Beat)
 	case "bars", "spectrum":
-		w.drawSingleSidedBars(dc, marginX, spanW, edgePad, bandH, af.Beat)
+		w.drawSingleSidedBars(dc, st, marginX, spanW, edgePad, bandH, af.Beat)
 	case "circular":
-		w.drawCircular(dc, af.Beat)
+		w.drawCircular(dc, st, af.Beat)
 	default:
-		w.drawMirroredBars(dc, marginX, spanW, centerY, maxHalfH, af.Beat)
+		w.drawMirroredBars(dc, st, marginX, spanW, centerY, maxHalfH, af.Beat)
 	}
 }
 
-func (w *waveformRenderer) drawMirroredBars(dc *gg.Context, startX, spanW, centerY, maxHalfH, beat float64) {
-	n := len(w.smooth)
+func (w *waveformRenderer) drawMirroredBars(dc *gg.Context, st *waveState, startX, spanW, centerY, maxHalfH, _ float64) {
+	n := len(st.scroll)
 	if n == 0 {
 		return
 	}
 
-	slotW := spanW / float64(n)
-	barW := math.Max(2.0*w.scale, slotW*0.58)
-	minHalfH := math.Max(1.5*w.scale, 2.5*w.scale)
-	glowBoost := 1.0 + 0.18*clamp01(beat)
-	barR := barW * 0.48
+	centerX := startX + spanW/2
+	halfSpan := spanW / 2
+	slotW := halfSpan / float64(n)
+	barW := math.Max(1.0, math.Min(4.0*w.scale, slotW*0.36))
+	minHalfH := math.Max(1.0, 1.5*w.scale)
+	barR := barW * 0.45
 
-	// Soft subtle baseline.
-	dc.SetRGBA(1.0, 1.0, 1.0, 0.12)
-	dc.SetLineWidth(math.Max(1.0, 1.2*w.scale))
+	// Soft subtle center baseline.
+	dc.SetRGBA(1.0, 1.0, 1.0, 0.14)
+	dc.SetLineWidth(math.Max(1.0, 1.1*w.scale))
 	dc.DrawLine(startX, centerY, startX+spanW, centerY)
 	_ = dc.Stroke()
 
-	// Glow pass (slightly wider, low alpha).
-	glowExpand := 3.0 * w.scale
-	for i := 0; i < n; i++ {
-		t := float64(i) / math.Max(1, float64(n-1))
-		r, g, b := waveColor(t, w.smooth[i])
-		halfH := math.Max(minHalfH, w.smooth[i]*maxHalfH*glowBoost)
-		x := startX + (float64(i)+0.5)*slotW - barW/2
+	// Scroll symmetrically outwards from the center: k=0 is newest (center), k=n-1 is oldest (outer edges).
+	for k := 0; k < n; k++ {
+		idx := (st.scrollHead - 1 - k + n) % n
+		s := st.scroll[idx]
+		recency := 1.0 - float64(k)/math.Max(1, float64(n-1)) // 1 (center) -> 0 (edges)
+		halfH := math.Max(minHalfH, s.amp*maxHalfH)
+		offset := (float64(k) + 0.5) * slotW
 
-		dc.DrawRoundedRectangle(x-glowExpand, centerY-halfH-glowExpand*0.6, barW+2*glowExpand, 2*halfH+glowExpand*1.2, barR+glowExpand)
-		dc.SetRGBA(r, g, b, 0.16+0.12*w.smooth[i])
+		// Per-bar frequency-band color, fading smoothly to transparent at the outer edges.
+		fade := math.Pow(recency, 1.6)
+		alpha := fade * (0.72 + 0.28*s.amp)
+
+		dc.SetRGBA(s.r, s.g, s.b, clamp01(alpha))
+		dc.DrawRoundedRectangle(centerX+offset-barW/2, centerY-halfH, barW, 2*halfH, barR)
+		_ = dc.Fill()
+		dc.DrawRoundedRectangle(centerX-offset-barW/2, centerY-halfH, barW, 2*halfH, barR)
 		_ = dc.Fill()
 	}
 
-	// Crisp foreground bars.
-	for i := 0; i < n; i++ {
-		t := float64(i) / math.Max(1, float64(n-1))
-		r, g, b := waveColor(t, w.smooth[i])
-		halfH := math.Max(minHalfH, w.smooth[i]*maxHalfH*glowBoost)
-		x := startX + (float64(i)+0.5)*slotW - barW/2
-
-		dc.DrawRoundedRectangle(x, centerY-halfH, barW, 2*halfH, barR)
-		dc.SetRGBA(r, g, b, 0.88)
-		_ = dc.Fill()
-
-		// Peak caps above/below the mirrored bar when energy is noticeable.
-		if w.peaks[i] > w.smooth[i]+0.04 && w.peaks[i] > 0.1 {
-			peakH := w.peaks[i] * maxHalfH * glowBoost
-			capH := math.Max(1.5, 2.5*w.scale)
-			dc.SetRGBA(1.0, 1.0, 1.0, 0.65)
-			dc.DrawRoundedRectangle(x, centerY-peakH-capH, barW, capH, capH*0.5)
-			_ = dc.Fill()
-			dc.DrawRoundedRectangle(x, centerY+peakH, barW, capH, capH*0.5)
-			_ = dc.Fill()
-		}
-	}
+	// Subtle vertical "now" marker at the center where new samples enter.
+	dc.SetRGBA(1.0, 1.0, 1.0, 0.55)
+	dc.SetLineWidth(math.Max(1.0, 1.5*w.scale))
+	dc.DrawLine(centerX, centerY-maxHalfH*0.95, centerX, centerY+maxHalfH*0.95)
+	_ = dc.Stroke()
 }
 
-func (w *waveformRenderer) drawLine(dc *gg.Context, startX, spanW, centerY, maxHalfH, beat float64) {
-	n := len(w.smooth)
+func (w *waveformRenderer) drawLine(dc *gg.Context, st *waveState, startX, spanW, centerY, maxHalfH, beat float64) {
+	n := len(st.smooth)
 	if n < 2 {
 		return
 	}
@@ -195,7 +293,7 @@ func (w *waveformRenderer) drawLine(dc *gg.Context, startX, spanW, centerY, maxH
 		dc.ClearPath()
 		for i := 0; i < n; i++ {
 			x := startX + float64(i)*stepX
-			y := centerY + sign*w.smooth[i]*maxHalfH*glowBoost
+			y := centerY + sign*st.smooth[i]*maxHalfH*glowBoost
 			if i == 0 {
 				dc.MoveTo(x, y)
 			} else {
@@ -219,7 +317,7 @@ func (w *waveformRenderer) drawLine(dc *gg.Context, startX, spanW, centerY, maxH
 	dc.ClearPath()
 	for i := 0; i < n; i++ {
 		x := startX + float64(i)*stepX
-		y := centerY - w.smooth[i]*maxHalfH*glowBoost
+		y := centerY - st.smooth[i]*maxHalfH*glowBoost
 		if i == 0 {
 			dc.MoveTo(x, y)
 		} else {
@@ -228,7 +326,7 @@ func (w *waveformRenderer) drawLine(dc *gg.Context, startX, spanW, centerY, maxH
 	}
 	for i := n - 1; i >= 0; i-- {
 		x := startX + float64(i)*stepX
-		y := centerY + w.smooth[i]*maxHalfH*glowBoost
+		y := centerY + st.smooth[i]*maxHalfH*glowBoost
 		dc.LineTo(x, y)
 	}
 	dc.ClosePath()
@@ -259,8 +357,8 @@ func (w *waveformRenderer) drawLine(dc *gg.Context, startX, spanW, centerY, maxH
 
 // drawSingleSidedBars renders bars anchored to the bottom edge (growing upward)
 // or top edge (growing downward) when position is "top".
-func (w *waveformRenderer) drawSingleSidedBars(dc *gg.Context, startX, spanW, edgePad, bandH, beat float64) {
-	n := len(w.smooth)
+func (w *waveformRenderer) drawSingleSidedBars(dc *gg.Context, st *waveState, startX, spanW, edgePad, bandH, beat float64) {
+	n := len(st.smooth)
 	if n == 0 {
 		return
 	}
@@ -298,28 +396,28 @@ func (w *waveformRenderer) drawSingleSidedBars(dc *gg.Context, startX, spanW, ed
 	glowExpand := 3.0 * w.scale
 	for i := 0; i < n; i++ {
 		t := float64(i) / math.Max(1, float64(n-1))
-		r, g, b := waveColor(t, w.smooth[i])
-		h := math.Min(maxH, math.Max(minH, w.smooth[i]*maxH*glowBoost))
+		r, g, b := waveColor(t, st.smooth[i])
+		h := math.Min(maxH, math.Max(minH, st.smooth[i]*maxH*glowBoost))
 		x := startX + (float64(i)+0.5)*slotW - barW/2
 
 		dc.DrawRoundedRectangle(x-glowExpand, rectY(h)-glowExpand*0.5, barW+2*glowExpand, h+glowExpand, barR+glowExpand)
-		dc.SetRGBA(r, g, b, 0.16+0.12*w.smooth[i])
+		dc.SetRGBA(r, g, b, 0.16+0.12*st.smooth[i])
 		_ = dc.Fill()
 	}
 
 	// Foreground bars and peak caps.
 	for i := 0; i < n; i++ {
 		t := float64(i) / math.Max(1, float64(n-1))
-		r, g, b := waveColor(t, w.smooth[i])
-		h := math.Min(maxH, math.Max(minH, w.smooth[i]*maxH*glowBoost))
+		r, g, b := waveColor(t, st.smooth[i])
+		h := math.Min(maxH, math.Max(minH, st.smooth[i]*maxH*glowBoost))
 		x := startX + (float64(i)+0.5)*slotW - barW/2
 
 		dc.DrawRoundedRectangle(x, rectY(h), barW, h, barR)
 		dc.SetRGBA(r, g, b, 0.90)
 		_ = dc.Fill()
 
-		if w.peaks[i] > w.smooth[i]+0.04 && w.peaks[i] > 0.1 {
-			peakH := math.Min(maxH, w.peaks[i]*maxH*glowBoost)
+		if st.peaks[i] > st.smooth[i]+0.04 && st.peaks[i] > 0.1 {
+			peakH := math.Min(maxH, st.peaks[i]*maxH*glowBoost)
 			capH := math.Max(1.5, 2.5*w.scale)
 			capY := baseY + dir*peakH
 			if dir < 0 {
@@ -333,8 +431,8 @@ func (w *waveformRenderer) drawSingleSidedBars(dc *gg.Context, startX, spanW, ed
 }
 
 // drawCircular renders a centered radial ring of reactive bars.
-func (w *waveformRenderer) drawCircular(dc *gg.Context, beat float64) {
-	n := len(w.smooth)
+func (w *waveformRenderer) drawCircular(dc *gg.Context, st *waveState, beat float64) {
+	n := len(st.smooth)
 	if n == 0 {
 		return
 	}
@@ -362,13 +460,14 @@ func (w *waveformRenderer) drawCircular(dc *gg.Context, beat float64) {
 
 	// Glow pass.
 	for i := 0; i < n; i++ {
-		t := float64(i) / math.Max(1, float64(n-1))
-		r, g, b := waveColor(t, w.smooth[i])
+		// Periodic 0 -> 1 -> 0 wrap so bar n-1 meets bar 0 seamlessly at 12 o'clock.
+		t := 1.0 - math.Abs(2.0*float64(i)/math.Max(1, float64(n))-1.0)
+		r, g, b := waveColor(t, st.smooth[i])
 		ang := startAngle + float64(i)*angleStep
 		cosA, sinA := math.Cos(ang), math.Sin(ang)
-		barLen := math.Max(minLen, w.smooth[i]*maxLen*glowBoost)
+		barLen := math.Max(minLen, st.smooth[i]*maxLen*glowBoost)
 
-		dc.SetRGBA(r, g, b, 0.16+0.12*w.smooth[i])
+		dc.SetRGBA(r, g, b, 0.16+0.12*st.smooth[i])
 		dc.SetLineWidth(barW + 6.0*w.scale)
 		dc.DrawLine(cx+cosA*baseR, cy+sinA*baseR, cx+cosA*(baseR+barLen), cy+sinA*(baseR+barLen))
 		_ = dc.Stroke()
@@ -377,19 +476,19 @@ func (w *waveformRenderer) drawCircular(dc *gg.Context, beat float64) {
 	// Crisp foreground bars and peak ticks.
 	capLen := math.Max(2.0, 3.0*w.scale)
 	for i := 0; i < n; i++ {
-		t := float64(i) / math.Max(1, float64(n-1))
-		r, g, b := waveColor(t, w.smooth[i])
+		t := 1.0 - math.Abs(2.0*float64(i)/math.Max(1, float64(n))-1.0)
+		r, g, b := waveColor(t, st.smooth[i])
 		ang := startAngle + float64(i)*angleStep
 		cosA, sinA := math.Cos(ang), math.Sin(ang)
-		barLen := math.Max(minLen, w.smooth[i]*maxLen*glowBoost)
+		barLen := math.Max(minLen, st.smooth[i]*maxLen*glowBoost)
 
 		dc.SetRGBA(r, g, b, 0.90)
 		dc.SetLineWidth(barW)
 		dc.DrawLine(cx+cosA*baseR, cy+sinA*baseR, cx+cosA*(baseR+barLen), cy+sinA*(baseR+barLen))
 		_ = dc.Stroke()
 
-		if w.peaks[i] > w.smooth[i]+0.04 && w.peaks[i] > 0.1 {
-			peakR := baseR + w.peaks[i]*maxLen*glowBoost + math.Max(2.0, 3.0*w.scale)
+		if st.peaks[i] > st.smooth[i]+0.04 && st.peaks[i] > 0.1 {
+			peakR := baseR + st.peaks[i]*maxLen*glowBoost + math.Max(2.0, 3.0*w.scale)
 			dc.SetRGBA(1.0, 1.0, 1.0, 0.65)
 			dc.SetLineWidth(barW)
 			dc.DrawLine(cx+cosA*peakR, cy+sinA*peakR, cx+cosA*(peakR+capLen), cy+sinA*(peakR+capLen))
@@ -413,4 +512,33 @@ func waveColor(t, energy float64) (r, g, b float64) {
 	}
 	boost := 0.14 * clamp01(energy)
 	return clamp01(r + boost), clamp01(g + boost), clamp01(b + boost)
+}
+
+// mirrorSpectrum drops the mostly-quiet top third of raw spectrum bins and mirrors
+// the remaining bins symmetrically left/right around the center (lows in center, highs at edges).
+func (w *waveformRenderer) mirrorSpectrum(raw []float32) []float32 {
+	n := len(raw)
+	if n < 3 {
+		return raw
+	}
+	keep := (n * 2) / 3
+	if keep < 2 {
+		return raw
+	}
+	if cap(w.specBuf) < n {
+		w.specBuf = make([]float32, n)
+	}
+	out := w.specBuf[:n]
+	half := (n + 1) / 2
+	denom := half - 1
+	if denom < 1 {
+		denom = 1
+	}
+	for i := 0; i < half; i++ {
+		srcIdx := i * (keep - 1) / denom
+		v := raw[srcIdx]
+		out[half-1-i] = v
+		out[n-half+i] = v
+	}
+	return out
 }

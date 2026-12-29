@@ -17,7 +17,7 @@ float terrainHeight(vec2 p) {
     float wave1 = sin(p.x * 0.85 + uTime * 0.4) * cos(p.y * 0.6);
     float wave2 = sin(p.x * 1.9 - p.y * 1.3 + uTime * 0.25) * 0.35;
     float valley = smoothstep(0.4, 3.2, abs(p.x));
-    return (wave1 * 0.55 + wave2) * (0.45 + 0.75 * uParam1 + 0.85 * uBass) * (0.4 + 0.85 * valley);
+    return (wave1 * 0.55 + wave2) * (0.25 + 2.15 * uParam1 + 0.35 * uBass) * (0.4 + 0.85 * valley);
 }
 
 void main() {
@@ -33,9 +33,9 @@ void main() {
     // Perspective wireframe terrain below horizon.
     if (p.y < 0.14) {
         float depth = 1.0 / max(0.14 - p.y, 0.015);
-        vec2 world = vec2(p.x * depth * 0.72, depth * 0.85 + uTime * (1.8 + 2.2 * uParam2 + 1.2 * uBass));
+        vec2 world = vec2(p.x * depth * 0.72, depth * 0.85 + uTime * (1.8 + 2.2 * uParam2) + 0.30 * uBass);
         float h = terrainHeight(world);
-        world.y += h * 0.35;
+        world.y += h * 0.55;
 
         vec2 grid = abs(fract(world - 0.5) - 0.5) / max(fwidth(world), vec2(0.001));
         float line = 1.0 - min(min(grid.x, grid.y), 1.0);

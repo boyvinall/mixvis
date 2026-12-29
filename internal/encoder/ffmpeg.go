@@ -31,13 +31,25 @@ func Start(audioPath, outputPath string, width, height, fps int, audioStart, aud
 	return StartWithCodec(audioPath, outputPath, width, height, fps, audioStart, audioDuration, DefaultCodec)
 }
 
+// Options configures ffmpeg encoding behavior.
+type Options struct {
+	Codec string // "libx264", "h264_videotoolbox", or "h264_nvenc"
+	Fast  bool   // Favor encoding speed over quality/file size (for previews)
+}
+
 // StartWithCodec is like Start but selects a specific H.264 encoder codec
 // ("libx264", "h264_videotoolbox", or "h264_nvenc").
 func StartWithCodec(audioPath, outputPath string, width, height, fps int, audioStart, audioDuration float64, codec string) (*Encoder, error) {
-	if codec == "" {
-		codec = DefaultCodec
+	return StartWithOptions(audioPath, outputPath, width, height, fps, audioStart, audioDuration, Options{Codec: codec})
+}
+
+// StartWithOptions spawns ffmpeg reading raw top-left RGBA frames from stdin and muxing
+// audioPath into outputPath using the provided encoding Options.
+func StartWithOptions(audioPath, outputPath string, width, height, fps int, audioStart, audioDuration float64, opts Options) (*Encoder, error) {
+	if opts.Codec == "" {
+		opts.Codec = DefaultCodec
 	}
-	args, err := buildArgs(audioPath, outputPath, width, height, fps, audioStart, audioDuration, codec)
+	args, err := buildArgs(audioPath, outputPath, width, height, fps, audioStart, audioDuration, opts)
 	if err != nil {
 		return nil, err
 	}
@@ -55,8 +67,12 @@ func StartWithCodec(audioPath, outputPath string, width, height, fps int, audioS
 	return &Encoder{cmd: cmd, stdin: stdin}, nil
 }
 
-func buildArgs(audioPath, outputPath string, width, height, fps int, audioStart, _ float64, codec string) ([]string, error) {
-	videoArgs, err := codecArgs(codec)
+func buildArgs(audioPath, outputPath string, width, height, fps int, audioStart, _ float64, opts Options) ([]string, error) {
+	codec := opts.Codec
+	if codec == "" {
+		codec = DefaultCodec
+	}
+	videoArgs, err := codecArgs(codec, opts.Fast)
 	if err != nil {
 		return nil, err
 	}
@@ -75,24 +91,39 @@ func buildArgs(audioPath, outputPath string, width, height, fps int, audioStart,
 	}
 	args = append(args, "-i", audioPath)
 	args = append(args, videoArgs...)
+	audioBitrate := "320k"
+	if opts.Fast {
+		audioBitrate = "128k"
+	}
 	args = append(args,
 		"-pix_fmt", "yuv420p",
 		"-c:a", "aac",
-		"-b:a", "320k",
+		"-b:a", audioBitrate,
 		"-shortest",
-		"-movflags", "+faststart",
-		outputPath,
 	)
+	if !opts.Fast {
+		args = append(args, "-movflags", "+faststart")
+	}
+	args = append(args, outputPath)
 	return args, nil
 }
 
-func codecArgs(codec string) ([]string, error) {
+func codecArgs(codec string, fast bool) ([]string, error) {
 	switch codec {
 	case "libx264":
+		if fast {
+			return []string{"-c:v", "libx264", "-preset", "ultrafast", "-crf", "28"}, nil
+		}
 		return []string{"-c:v", "libx264", "-preset", "medium", "-crf", "18"}, nil
 	case "h264_videotoolbox":
+		if fast {
+			return []string{"-c:v", "h264_videotoolbox", "-q:v", "45"}, nil
+		}
 		return []string{"-c:v", "h264_videotoolbox", "-q:v", "65"}, nil
 	case "h264_nvenc":
+		if fast {
+			return []string{"-c:v", "h264_nvenc", "-preset", "p1", "-cq", "28"}, nil
+		}
 		return []string{"-c:v", "h264_nvenc", "-preset", "p4", "-cq", "19"}, nil
 	default:
 		return nil, fmt.Errorf("unsupported codec %q (expected libx264, h264_videotoolbox, or h264_nvenc)", codec)

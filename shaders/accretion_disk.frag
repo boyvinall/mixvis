@@ -47,7 +47,6 @@ void main() {
     p.x *= uResolution.x / max(uResolution.y, 1.0);
 
     float r = max(length(p), 0.001);
-    float angle = atan(p.y, p.x);
     float horizonR = mix(0.20, 0.31, uParam1) + 0.015 * uBass;
 
     // Gravitational lensing bends background starfield UV outward near the event horizon.
@@ -73,17 +72,23 @@ void main() {
 
     float swirlSpeed = mix(0.35, 1.15, uParam2);
 
-    // Tilted equatorial accretion disk band.
+    // Tilted equatorial accretion disk band (rotated unit vector avoids atan seam at -X).
     vec2 dp = vec2(p.x, p.y * 3.8);
     float dr = length(dp);
     float diskBand = exp(-pow((dr - (horizonR + 0.34)) * 3.2, 2.0));
-    float dNoise = fbm(vec2(angle * 2.5 - uTime * swirlSpeed + dr * 3.5, dr * 7.0));
+    float da = -uTime * swirlSpeed + dr * 3.2;
+    mat2 diskRot = mat2(cos(da), -sin(da), sin(da), cos(da));
+    vec2 diskDir = diskRot * (dp / max(dr, 0.001));
+    float dNoise = fbm(diskDir * (2.6 + dr * 2.0));
     float doppler = 0.72 + 0.38 * (-p.x / max(dr, 0.1));
     vec3 diskCol = mix(outerCol, innerCol, clamp(dNoise * 1.25, 0.0, 1.0)) * diskBand * dNoise * doppler;
 
     // Lensed upper & lower photon-ring arcs wrapping behind the black hole.
     float haloArc = exp(-abs(r - (horizonR + 0.075)) * 18.0);
-    float haloNoise = fbm(vec2(angle * 3.0 + uTime * swirlSpeed * 0.7, r * 10.0));
+    float ha = uTime * swirlSpeed * 0.7;
+    mat2 haloRot = mat2(cos(ha), -sin(ha), sin(ha), cos(ha));
+    vec2 haloDir = haloRot * (p / r);
+    float haloNoise = fbm(haloDir * 2.8 + vec2(r * 2.5));
     vec3 haloCol = mix(outerCol, innerCol, haloArc) * haloArc * (0.55 + 0.65 * haloNoise);
 
     // Crisp photon ring right around the event horizon shadow.

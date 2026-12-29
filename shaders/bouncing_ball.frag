@@ -96,8 +96,8 @@ void main() {
 
         vec3 redWhiteA = vec3(0.96, 0.14, 0.18);
         vec3 redWhiteB = vec3(0.96, 0.96, 0.98);
-        vec3 neonA = palette(uParam3 + uTime * 0.08 + lat * 0.25);
-        vec3 neonB = mix(vec3(0.95, 0.98, 1.0), palette(uParam3 + 0.45), 0.35);
+        vec3 neonA = palette(uParam3 * 0.5 + uTime * 0.08 + lat * 0.25);
+        vec3 neonB = mix(vec3(0.95, 0.98, 1.0), palette(uParam3 * 0.5 + 0.45), 0.35);
 
         vec3 surfA = mix(redWhiteA, neonA, uParam3);
         vec3 surfB = mix(redWhiteB, neonB, uParam3);

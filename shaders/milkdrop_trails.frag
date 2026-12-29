@@ -62,13 +62,13 @@ void main() {
         vec2 orb = vec2(cos(phase * 1.3), sin(phase * 0.9)) * rad;
         float d = length(cp - orb);
         float glow = exp(-d * (22.0 - 8.0 * uBeat)) * (0.55 + 0.65 * uBeat);
-        seed += palette(uTime * 0.18 + i * 0.25 + uParam3) * glow;
+        seed += palette(uTime * 0.18 + i * 0.25 + uParam3 * 0.5) * glow;
     }
 
     // Center beat ring pulse.
     float ringR = 0.14 + 0.12 * uBass;
     float ring = exp(-abs(length(cp) - ringR) * 38.0) * (0.3 + 0.7 * uHigh);
-    seed += palette(uTime * 0.25 + uParam3 + 0.5) * ring;
+    seed += palette(uTime * 0.25 + uParam3 * 0.5 + 0.5) * ring;
 
     vec3 col = max(prev, vec3(0.0)) + seed * 0.62;
     col = col / (1.0 + col * 0.18);

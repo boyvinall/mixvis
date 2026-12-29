@@ -9,7 +9,7 @@ uniform float uBass;
 uniform float uMid;
 uniform float uHigh;
 uniform float uBeat;
-uniform float uParam1; // Petal symmetry count (6..12)
+uniform float uParam1; // Petal symmetry count (3..12)
 uniform float uParam2; // Breathing zoom factor
 uniform float uParam3; // Palette shift (gold/cyan <-> rose/violet)
 
@@ -38,7 +38,7 @@ void main() {
     float r = length(p);
     float a = atan(p.y, p.x);
 
-    float petals = floor(mix(6.0, 12.0, uParam1) + 0.5);
+    float petals = floor(mix(3.0, 12.0, uParam1) + 0.5);
     float glow = 0.0;
 
     // Layer 1: Inner lotus rings rotating gently.
@@ -65,8 +65,8 @@ void main() {
     float spoke = abs(sin((a - uTime * 0.04) * petals * 0.5));
     glow += exp(-spoke * 24.0) * smoothstep(0.14, 0.22, r) * smoothstep(0.95, 0.55, r) * (0.22 + 0.28 * uHigh);
 
-    vec3 colA = palette(uParam3 + r * 0.55 + uTime * 0.05);
-    vec3 colB = palette(uParam3 + 0.38 - r * 0.35 - uTime * 0.04);
+    vec3 colA = palette(uParam3 * 0.5 + r * 0.55 + uTime * 0.05);
+    vec3 colB = palette(uParam3 * 0.5 + 0.38 - r * 0.35 - uTime * 0.04);
     vec3 col = vec3(0.015, 0.012, 0.032) + mix(colA, colB, clamp(r * 0.9, 0.0, 1.0)) * glow;
 
     // Soft center aura.

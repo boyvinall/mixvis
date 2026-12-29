@@ -42,7 +42,7 @@ float fbm(vec2 p) {
 
 float height(vec2 p) {
     float t = uTime * 0.14;
-    float warp = 1.4 + 1.4 * uParam1 + 0.45 * uBass;
+    float warp = 1.2 + 1.8 * uParam1 + 0.05 * uBass;
     vec2 q = vec2(
         fbm(p + vec2(t, 0.0)),
         fbm(p + vec2(-t * 0.8, t * 0.6) + vec2(4.2, 1.9))
@@ -51,7 +51,7 @@ float height(vec2 p) {
         fbm(p + warp * q + vec2(1.7, 9.2) + t * 0.4),
         fbm(p + warp * q + vec2(8.3, 2.8) - t * 0.3)
     );
-    return fbm(p + (1.2 + 0.6 * uMid) * r);
+    return fbm(p + (1.2 + 0.06 * uMid) * r);
 }
 
 void main() {
@@ -74,13 +74,13 @@ void main() {
     float spec1 = pow(max(dot(reflect(-l1, n), v), 0.0), 28.0);
     float spec2 = pow(max(dot(reflect(-l2, n), v), 0.0), 16.0);
 
-    // Thin-film oil-slick iridescence.
+    // Thin-film oil-slick iridescence (0..pi avoids wrap where 0.0 == 1.0).
     float filmFreq = 5.5 + 6.5 * uParam2;
-    vec3 irid = 0.5 + 0.5 * cos(filmFreq * (h + ndv * 0.55) + uParam3 * 6.28318 + vec3(0.0, 2.09, 4.18));
+    vec3 irid = 0.5 + 0.5 * cos(filmFreq * (h + ndv * 0.55) + uParam3 * 3.14159 + vec3(0.0, 2.09, 4.18));
 
     vec3 col = mix(vec3(0.04, 0.05, 0.09), irid * 0.82, 0.45 + 0.45 * fresnel);
-    col += irid * spec2 * (0.45 + 0.35 * uHigh);
-    col += vec3(0.95, 0.97, 1.0) * spec1 * (0.55 + 0.45 * uBeat);
+    col += irid * spec2 * (0.45 + 0.25 * uHigh);
+    col += vec3(0.95, 0.97, 1.0) * spec1 * (0.55 + 0.25 * uBeat);
 
     col = col / (1.0 + col * 0.38);
     col *= clamp(1.18 - 0.28 * dot(p, p), 0.18, 1.0);

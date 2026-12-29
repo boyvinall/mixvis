@@ -22,11 +22,11 @@ void main() {
     float a = atan(uv.y, uv.x);
 
     // Subtle bass camera breathe.
-    float zoom = 1.0 - 0.08 * uBass - 0.05 * uBeat;
+    float zoom = 1.0 - 0.05 * uBass - 0.03 * uBeat;
     float rz = max(r * zoom, 0.001);
 
-    float depth = 0.42 / (rz + 0.045) + uTime * (1.0 + uBass * 0.85);
-    float twist = depth * (0.12 + 0.24 * uParam1 + 0.10 * sin(uTime * 0.35)) + uTime * 0.2 + uMid * 0.6;
+    float depth = 0.42 / (rz + 0.045) + uTime * 1.15 + uBass * 0.25;
+    float twist = depth * (0.12 + 0.24 * uParam1 + 0.10 * sin(uTime * 0.35)) + uTime * 0.2 + uMid * 0.25;
     float angle = a + twist;
 
     // Sharp glowing rings and radial spokes.
@@ -34,9 +34,14 @@ void main() {
     float rings = smoothstep(0.42, 0.495, ringDist);
     float ringGlow = exp(-12.0 * (0.5 - ringDist));
 
-    float spokesCount = mix(6.0, 12.0, uParam2);
-    float spokeDist = abs(fract(angle * spokesCount / TAU) - 0.5);
-    float spokes = smoothstep(0.44, 0.495, spokeDist);
+    // Cross-fade integer spoke counts so fract() wraps seamlessly across the atan branch cut (±π).
+    float rawSpokes = mix(6.0, 12.0, uParam2);
+    float s0 = floor(rawSpokes);
+    float s1 = s0 + 1.0;
+    float sBlend = smoothstep(0.0, 1.0, fract(rawSpokes));
+    float spokeDist0 = abs(fract(angle * s0 / TAU) - 0.5);
+    float spokeDist1 = abs(fract(angle * s1 / TAU) - 0.5);
+    float spokes = mix(smoothstep(0.44, 0.495, spokeDist0), smoothstep(0.44, 0.495, spokeDist1), sBlend);
 
     // Center dark void fades smoothly into bright tunnel walls.
     float tunnelMask = smoothstep(0.03, 0.32, r);

@@ -10,7 +10,7 @@ uniform float uMid;
 uniform float uHigh;
 uniform float uBeat;
 uniform float uParam1; // Grid speed multiplier
-uniform float uParam2; // Sun height / horizon elevation
+uniform float uParam2; // Sun size
 uniform float uParam3; // Palette hue balance (cyan <-> magenta)
 
 float hash21(vec2 p) {
@@ -23,7 +23,7 @@ float hash21(vec2 p) {
 void main() {
     vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / uResolution.y;
 
-    float horizon = 0.02 + 0.06 * uParam2;
+    float horizon = 0.04;
     vec3 skyTop = vec3(0.02, 0.01, 0.07);
     vec3 skyBot = vec3(0.14, 0.03, 0.22);
     float skyT = clamp((uv.y - horizon) / 0.55, 0.0, 1.0);
@@ -41,10 +41,10 @@ void main() {
         }
 
         // Retro synthwave sun sitting above the horizon, pulsing with bass/beat.
-        vec2 sunCenter = vec2(0.0, horizon + 0.14);
-        float sunRadius = 0.17 + 0.025 * uBass + 0.015 * uBeat;
+        float sunRadius = mix(0.09, 0.30, uParam2) + 0.02 * uBass + 0.012 * uBeat;
+        vec2 sunCenter = vec2(0.0, horizon + sunRadius * 0.82);
         float sunDist = length(uv - sunCenter);
-        float sunHalo = exp(-sunDist * 5.5) * (0.45 + 0.35 * uBeat);
+        float sunHalo = exp(-sunDist * mix(7.0, 3.8, uParam2)) * (0.45 + 0.35 * uBeat);
         col += mix(vec3(1.0, 0.2, 0.55), vec3(1.0, 0.65, 0.15), 0.5) * sunHalo;
 
         if (sunDist < sunRadius) {
@@ -58,8 +58,8 @@ void main() {
         // Dark reflective floor with anti-aliased perspective grid.
         col = vec3(0.02, 0.01, 0.06);
         float z = 0.35 / (horizon - uv.y + 0.001);
-        float speed = 0.8 + 1.4 * uParam1 + uBass * 1.1;
-        vec2 gridUV = vec2(uv.x * z, z + uTime * speed);
+        float speed = 0.8 + 1.4 * uParam1;
+        vec2 gridUV = vec2(uv.x * z, z + uTime * speed + uBass * 0.25);
         vec2 fw = max(fwidth(gridUV), vec2(0.001));
         vec2 g = abs(fract(gridUV - 0.5) - 0.5) / fw;
         float line = 1.0 - min(min(g.x, g.y), 1.0);

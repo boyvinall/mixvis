@@ -51,7 +51,7 @@ void main() {
         );
         float d = length(p - emitter);
         float dotGlow = exp(-d * (22.0 - 5.0 * uBass)) * (0.34 + 0.32 * uBeat);
-        seed += palette(uParam3 + fi * 0.16 + uTime * 0.06) * dotGlow;
+        seed += palette(uParam3 * 0.5 + fi * 0.16 + uTime * 0.06) * dotGlow;
     }
 
     // Clamp rather than recursively tone-mapping prev so ribbons stay vibrant across the screen.

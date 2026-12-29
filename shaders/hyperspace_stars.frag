@@ -45,7 +45,7 @@ void main() {
     float cb = cos(bank), sb = sin(bank);
     p = mat2(cb, -sb, sb, cb) * p;
 
-    float speed = mix(0.28, 0.92, uParam1) + 0.22 * uBass;
+    float speed = mix(0.28, 0.92, uParam1);
     // uParam2 == 0 gives crisp travelling pinpoint stars; higher values stretch radial trails.
     float trailAmt = clamp(uParam2, 0.0, 1.0) * (0.38 + 0.24 * uBeat);
 
@@ -68,7 +68,7 @@ void main() {
 
         // Loop depth z smoothly from far (1.0) to past the camera (0.04).
         float phase = hash11(fi * 91.7);
-        float zNow = 1.0 - fract(phase + uTime * speed * (0.35 + 0.35 * hash11(fi * 13.7)));
+        float zNow = 1.0 - fract(phase + uTime * speed * (0.35 + 0.35 * hash11(fi * 13.7)) + 0.04 * uBass);
         zNow = max(zNow, 0.045);
 
         vec2 pHead = starXY / zNow;

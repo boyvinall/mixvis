@@ -83,13 +83,13 @@ void main() {
 
     float depth = clamp(t / 12.0, 0.0, 1.0);
     vec3 col = vec3(0.014, 0.012, 0.032);
-    vec3 edgeCol = palette(uParam3 + minTrap * 0.85 + depth * 0.65 + uTime * 0.07);
+    vec3 edgeCol = palette(uParam3 * 0.5 + minTrap * 0.85 + depth * 0.65 + uTime * 0.07);
 
     if (hit) {
         float ao = exp(-t * 0.22);
         col += edgeCol * ao * (0.45 + 0.55 * uMid);
     }
-    col += palette(uParam3 + 0.45 + depth * 0.5) * glow * (0.65 + 0.75 * uBass + 0.5 * uBeat);
+    col += palette(uParam3 * 0.5 + 0.45 + depth * 0.5) * glow * (0.70 + 0.30 * uBass + 0.25 * uBeat);
 
     col = col / (1.0 + col * 0.48);
     col *= clamp(1.14 - 0.24 * dot(uv, uv), 0.22, 1.0);

@@ -70,8 +70,8 @@ void main() {
     float pulse = pow(wave, 3.0);
 
     vec3 col = vec3(0.015, 0.015, 0.035);
-    vec3 baseCol = palette(uParam3 + n * 0.5 + uTime * 0.06);
-    vec3 accentCol = palette(uParam3 + 0.42 + uTime * 0.09);
+    vec3 baseCol = palette(uParam3 * 0.5 + n * 0.5 + uTime * 0.06);
+    vec3 accentCol = palette(uParam3 * 0.5 + 0.42 + uTime * 0.09);
 
     col += baseCol * glow * 0.72;
     col += mix(baseCol, accentCol, pulse) * edge * (0.35 + 0.95 * pulse * (0.5 + 0.6 * uMid));

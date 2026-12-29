@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"os"
 	"os/exec"
@@ -58,14 +59,27 @@ func TestAppValidation(t *testing.T) {
 			args: []string{"mixvis", "-dry-run", "-config", cfgPath},
 		},
 		{
+			name: "dry run succeeds with duration flags",
+			args: []string{"mixvis", "--dry-run", "--config", cfgPath, "--start", "2m26s", "--duration", "30s"},
+		},
+		{
 			name:    "negative start rejected",
-			args:    []string{"mixvis", "--dry-run", "--config", cfgPath, "--start", "-1"},
+			args:    []string{"mixvis", "--dry-run", "--config", cfgPath, "--start", "-1s"},
 			wantErr: "--start and --duration must be >= 0",
 		},
 		{
 			name:    "negative duration rejected",
-			args:    []string{"mixvis", "--dry-run", "--config", cfgPath, "--duration", "-2"},
+			args:    []string{"mixvis", "--dry-run", "--config", cfgPath, "--duration", "-2s"},
 			wantErr: "--start and --duration must be >= 0",
+		},
+		{
+			name: "dry run succeeds with resolution override",
+			args: []string{"mixvis", "--dry-run", "--config", cfgPath, "--resolution", "320x240"},
+		},
+		{
+			name:    "invalid resolution rejected",
+			args:    []string{"mixvis", "--dry-run", "--config", cfgPath, "--resolution", "bad"},
+			wantErr: "invalid --resolution",
 		},
 		{
 			name:    "missing config rejected",
@@ -190,5 +204,102 @@ func TestAnalyzeCommandEndToEnd(t *testing.T) {
 	}
 	if !strings.Contains(content, "breakdowns:") {
 		t.Errorf("hints YAML missing breakdowns field:\n%s", content)
+	}
+}
+
+func TestShellCompletion(t *testing.T) {
+	shells := []struct {
+		shell string
+		want  string
+	}{
+		{"bash", "mixvis"},
+		{"zsh", "mixvis"},
+		{"fish", "mixvis"},
+		{"pwsh", "Register-ArgumentCompleter"},
+	}
+
+	for _, tc := range shells {
+		t.Run("script/"+tc.shell, func(t *testing.T) {
+			var out bytes.Buffer
+			app := newApp()
+			app.Writer = &out
+			if err := app.Run(context.Background(), []string{"mixvis", "completion", tc.shell}); err != nil {
+				t.Fatalf("completion %s failed: %v", tc.shell, err)
+			}
+			if !strings.Contains(out.String(), tc.want) {
+				t.Errorf("completion %s output missing %q:\n%s", tc.shell, tc.want, out.String())
+			}
+		})
+	}
+
+	t.Run("lists commands", func(t *testing.T) {
+		var out bytes.Buffer
+		app := newApp()
+		app.Writer = &out
+		if err := app.Run(context.Background(), []string{"mixvis", "--generate-shell-completion"}); err != nil {
+			t.Fatalf("--generate-shell-completion failed: %v", err)
+		}
+		if !strings.Contains(out.String(), "analyze") {
+			t.Errorf("expected analyze in completions, got:\n%s", out.String())
+		}
+	})
+
+	t.Run("lists flags", func(t *testing.T) {
+		var out bytes.Buffer
+		app := newApp()
+		app.Writer = &out
+		if err := app.Run(context.Background(), []string{"mixvis", "--", "--generate-shell-completion"}); err != nil {
+			t.Fatalf("--generate-shell-completion for flags failed: %v", err)
+		}
+		if !strings.Contains(out.String(), "--config") {
+			t.Errorf("expected --config in flag completions, got:\n%s", out.String())
+		}
+	})
+
+	t.Run("visible in help", func(t *testing.T) {
+		var out bytes.Buffer
+		app := newApp()
+		app.Writer = &out
+		if err := app.Run(context.Background(), []string{"mixvis", "--help"}); err != nil {
+			t.Fatalf("--help failed: %v", err)
+		}
+		if !strings.Contains(out.String(), "completion") {
+			t.Errorf("expected completion command in help output:\n%s", out.String())
+		}
+	})
+}
+
+func TestParseResolution(t *testing.T) {
+	cases := []struct {
+		input   string
+		wantW   int
+		wantH   int
+		wantErr bool
+	}{
+		{"320x240", 320, 240, false},
+		{"1920X1080", 1920, 1080, false},
+		{" 640x360 ", 640, 360, false},
+		{"", 0, 0, true},
+		{"320", 0, 0, true},
+		{"320x240x1", 0, 0, true},
+		{"0x240", 0, 0, true},
+		{"320x-1", 0, 0, true},
+		{"axb", 0, 0, true},
+	}
+	for _, tc := range cases {
+		w, h, err := parseResolution(tc.input)
+		if tc.wantErr {
+			if err == nil {
+				t.Errorf("parseResolution(%q) = (%d, %d, nil), want error", tc.input, w, h)
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("parseResolution(%q) unexpected error: %v", tc.input, err)
+			continue
+		}
+		if w != tc.wantW || h != tc.wantH {
+			t.Errorf("parseResolution(%q) = (%d, %d), want (%d, %d)", tc.input, w, h, tc.wantW, tc.wantH)
+		}
 	}
 }

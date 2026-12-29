@@ -73,6 +73,7 @@ type cardLayout struct {
 	scale     float64
 	shadowPad float64
 	cardW     float64
+	maxCardW  float64
 	cardH     float64
 	cardR     float64
 	artSize   float64
@@ -93,12 +94,13 @@ func computeCardLayout(frameW, frameH int, position string) cardLayout {
 	artSize := math.Round(96 * scale)
 	artPad := math.Round(16 * scale)
 	cardH := artSize + 2*artPad
-	cardW := math.Min(math.Round(560*scale), float64(frameW)-2*math.Round(48*scale))
-	if cardW < cardH+40*scale {
-		cardW = math.Max(cardH, float64(frameW)-2*shadowPad)
-	}
-
 	marginX := math.Round(48 * scale)
+	maxCardW := float64(frameW) - 2*marginX
+	if maxCardW < cardH+40*scale {
+		maxCardW = math.Max(cardH, float64(frameW)-2*shadowPad)
+	}
+	cardW := math.Min(math.Round(560*scale), maxCardW)
+
 	waveBand := waveformBandHeight(frameH, scale)
 	marginY := math.Round(24 * scale)
 
@@ -114,6 +116,7 @@ func computeCardLayout(frameW, frameH int, position string) cardLayout {
 		scale:     scale,
 		shadowPad: shadowPad,
 		cardW:     cardW,
+		maxCardW:  maxCardW,
 		cardH:     cardH,
 		cardR:     18 * scale,
 		artSize:   artSize,
@@ -128,7 +131,14 @@ func computeCardLayout(frameW, frameH int, position string) cardLayout {
 // renderCard renders a single track card into a premultiplied *image.RGBA with
 // rounded album art (or fallback placeholder), layered drop shadow, and typography.
 func renderCard(layout cardLayout, track config.Track, fonts *cardFonts) *image.RGBA {
-	totalW := int(math.Ceil(layout.cardW + 2*layout.shadowPad))
+	title := strings.TrimSpace(track.Title)
+	if title == "" {
+		title = "Untitled Track"
+	}
+	artist := strings.TrimSpace(track.Artist)
+
+	cardW := measureCardWidth(layout, title, artist, fonts)
+	totalW := int(math.Ceil(cardW + 2*layout.shadowPad))
 	totalH := int(math.Ceil(layout.cardH + 2*layout.shadowPad))
 
 	dc := gg.NewContext(totalW, totalH)
@@ -138,15 +148,15 @@ func renderCard(layout cardLayout, track config.Track, fonts *cardFonts) *image.
 	cy := layout.shadowPad
 
 	// Layered soft drop shadow behind the card.
-	drawSoftShadow(dc, cx, cy, layout.cardW, layout.cardH, layout.cardR, layout.scale)
+	drawSoftShadow(dc, cx, cy, cardW, layout.cardH, layout.cardR, layout.scale)
 
 	// Frosted dark translucent card background.
-	dc.DrawRoundedRectangle(cx, cy, layout.cardW, layout.cardH, layout.cardR)
+	dc.DrawRoundedRectangle(cx, cy, cardW, layout.cardH, layout.cardR)
 	dc.SetRGBA(0.05, 0.06, 0.10, 0.78)
 	_ = dc.Fill()
 
 	// Subtle crisp highlight border.
-	dc.DrawRoundedRectangle(cx+0.5, cy+0.5, layout.cardW-1, layout.cardH-1, layout.cardR)
+	dc.DrawRoundedRectangle(cx+0.5, cy+0.5, cardW-1, layout.cardH-1, layout.cardR)
 	dc.SetRGBA(1.0, 1.0, 1.0, 0.16)
 	dc.SetLineWidth(math.Max(1.0, 1.5*layout.scale))
 	_ = dc.Stroke()
@@ -174,16 +184,10 @@ func renderCard(layout cardLayout, track config.Track, fonts *cardFonts) *image.
 
 	// Text area to the right of the album art.
 	textX := artX + layout.artSize + layout.textGap
-	maxTextW := cx + layout.cardW - layout.artPad - textX
+	maxTextW := cx + cardW - layout.artPad - textX
 	if maxTextW < 20 {
 		maxTextW = 20
 	}
-
-	title := strings.TrimSpace(track.Title)
-	if title == "" {
-		title = "Untitled Track"
-	}
-	artist := strings.TrimSpace(track.Artist)
 
 	centerY := cy + layout.cardH/2
 
@@ -243,6 +247,31 @@ func drawSoftShadow(dc *gg.Context, x, y, w, h, r, scale float64) {
 		dc.SetRGBA(0, 0, 0, alpha)
 		_ = dc.Fill()
 	}
+}
+
+func measureCardWidth(layout cardLayout, title, artist string, fonts *cardFonts) float64 {
+	mc := gg.NewContext(1, 1)
+	defer func() { _ = mc.Close() }()
+
+	mc.SetFont(fonts.titleFace)
+	titleW, _ := mc.MeasureString(title)
+
+	var artistW float64
+	if artist != "" {
+		mc.SetFont(fonts.artistFace)
+		artistW, _ = mc.MeasureString(artist)
+	}
+
+	textW := math.Max(titleW, artistW)
+	chromeW := layout.artPad + layout.artSize + layout.textGap + layout.artPad
+	desiredW := math.Ceil(chromeW + textW + 4*layout.scale)
+	if desiredW < layout.cardW {
+		return layout.cardW
+	}
+	if desiredW > layout.maxCardW {
+		return layout.maxCardW
+	}
+	return desiredW
 }
 
 func truncateText(dc *gg.Context, s string, maxW float64) string {

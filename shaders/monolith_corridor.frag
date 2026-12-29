@@ -21,7 +21,7 @@ float sdBox(vec3 p, vec3 b) {
 float map(vec3 p, out float strip) {
     // Repeat corridor depth along Z.
     vec3 rp = p;
-    float spacing = mix(2.4, 4.4, uParam2);
+    float spacing = mix(1.75, 8.5, uParam2);
     rp.z = mod(rp.z, spacing) - spacing * 0.5;
 
     // Brutalist side monolith pillars.
@@ -43,7 +43,7 @@ void main() {
     vec2 uv = vUV * 2.0 - 1.0;
     uv.x *= uResolution.x / max(uResolution.y, 1.0);
 
-    float travel = uTime * (2.2 + 2.6 * uParam1 + 1.2 * uBass);
+    float travel = uTime * (2.2 + 2.6 * uParam1) + 0.35 * uBass;
     vec3 ro = vec3(sin(uTime * 0.35) * 0.28, -0.15 + cos(uTime * 0.5) * 0.08, travel);
     vec3 rd = normalize(vec3(uv, 1.45));
 
@@ -63,8 +63,13 @@ void main() {
         if (t > 28.0) break;
     }
 
-    vec3 fogCol = vec3(0.02, 0.015, 0.055);
-    vec3 lightCol = mix(vec3(0.15, 0.85, 1.0), vec3(1.0, 0.22, 0.62), clamp(0.15 + 0.7 * uParam3 + 0.15 * sin(uTime * 0.4 + 0.6 * uMid), 0.0, 1.0));
+    vec3 lightCool = vec3(0.08, 0.94, 1.00);
+    vec3 lightMid  = vec3(0.95, 0.18, 0.78);
+    vec3 lightWarm = vec3(1.00, 0.56, 0.10);
+    vec3 lightCol = uParam3 < 0.5
+        ? mix(lightCool, lightMid, uParam3 * 2.0)
+        : mix(lightMid, lightWarm, (uParam3 - 0.5) * 2.0);
+    vec3 fogCol = mix(vec3(0.015, 0.02, 0.045), lightCol * 0.14, 0.45);
     vec3 col = fogCol;
 
     if (hit > 0.0) {
@@ -75,15 +80,15 @@ void main() {
 
         // Subtle horizon bounce light along the wet floor.
         float floorRefl = smoothstep(-0.9, -1.45, p.y) * exp(-abs(p.x) * 0.9);
-        mat += lightCol * floorRefl * (0.28 + 0.35 * uBeat);
+        mat += lightCol * floorRefl * (0.35 + 0.25 * uBeat);
 
         col = mix(fogCol, mat, fog);
     }
 
     // Glowing architectural strips + distant vanishing portal.
-    col += lightCol * stripGlow * (0.52 + 0.65 * uBeat);
-    float endGlow = exp(-length(uv) * 3.4) * (0.25 + 0.45 * uHigh);
-    col += mix(lightCol, vec3(0.85, 0.95, 1.0), 0.4) * endGlow;
+    col += lightCol * stripGlow * (0.62 + 0.30 * uBeat);
+    float endGlow = exp(-length(uv) * 3.4) * (0.30 + 0.30 * uHigh);
+    col += mix(lightCol, vec3(0.92, 0.96, 1.0), 0.35) * endGlow;
 
     col = col / (1.0 + col * 0.42);
     col *= clamp(1.18 - 0.32 * dot(uv, uv), 0.16, 1.0);

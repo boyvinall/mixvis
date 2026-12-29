@@ -32,7 +32,7 @@ void main() {
     vec2 p = vUV * 2.0 - 1.0;
     p.x *= uResolution.x / max(uResolution.y, 1.0);
 
-    float drift = mix(0.25, 0.75, uParam2);
+    float drift = mix(0.35, 3.2, uParam2);
     float t = uTime * drift;
 
     // Smooth undulating field behind the halftone screen.
@@ -50,15 +50,15 @@ void main() {
     float dotR = mix(0.10, 0.46, field) * (0.94 + 0.08 * uBeat);
     float mask = smoothstep(dotR + 0.06, dotR - 0.06, d);
 
-    vec3 bgCol  = palette(uParam3 + 0.52) * 0.12 + vec3(0.03, 0.025, 0.045);
-    vec3 dotCol = palette(uParam3 + field * 0.55 + length(p) * 0.18 + uTime * 0.05);
+    vec3 bgCol  = palette(uParam3 * 0.5 + 0.52) * 0.12 + vec3(0.03, 0.025, 0.045);
+    vec3 dotCol = palette(uParam3 * 0.5 + field * 0.55 + length(p) * 0.18 + uTime * 0.05);
 
     vec3 col = mix(bgCol, dotCol * (0.95 + 0.22 * uMid), mask);
 
     // Subtle secondary CMY offset highlight halo on high energy.
     vec2 offsetCell = fract(rotP + vec2(0.08, -0.06)) - 0.5;
     float halo = smoothstep(dotR + 0.04, dotR - 0.04, length(offsetCell)) * (1.0 - mask);
-    col += palette(uParam3 + 0.35) * halo * (0.28 + 0.25 * uHigh);
+    col += palette(uParam3 * 0.5 + 0.35) * halo * (0.28 + 0.25 * uHigh);
 
     col *= clamp(1.12 - 0.16 * dot(p, p), 0.42, 1.0);
     FragColor = vec4(col, 1.0);

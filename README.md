@@ -45,8 +45,9 @@ make test    # runs go test ./...
 | `-dry-run` | `false` | Validate config and print timeline summary |
 | `-start` | `0` | Preview start offset in seconds |
 | `-duration` | `0` | Preview duration in seconds (`0` = full mix) |
+| `-resolution` | *(config)* | Override output resolution as `WxH` (e.g. `320x240`) |
 | `-codec` | `libx264` | Video codec: `libx264`, `h264_videotoolbox`, or `h264_nvenc` |
-| `-pbo` | `false` | Enable double-buffered OpenGL PBO async readback |
+| `-pbo` | `false` | Double-buffered PBO async readback: overlaps GPU rendering of frame *N* with CPU readback of frame *N−1* to avoid stalling on `gl.ReadPixels` (uses 2 extra frames of VRAM; usually helps more on discrete GPUs than unified memory like Apple Silicon) |
 | `-software-test` | `false` | Render synthetic color ramp to verify FFmpeg encoding |
 
 ## Configuration (`mix.yaml`)
@@ -60,9 +61,27 @@ mix:
   fps: 60       # default: 60
 
 overlay:
-  waveform_style: "mirrored_bars" # mirrored_bars | line
+  waveform_style: "mirrored_bars" # mirrored_bars | line | bars | circular | spectrum | none
+  # waveform_styles: ["mirrored_bars", "line", "bars", "circular", "spectrum"] # optional rotation pool
+  # waveform_change_interval: 60  # seconds between automatic style changes (0 = off; default 60 if waveform_styles has >1 entry)
   position: "bottom"              # bottom | top
   # font_path: "./fonts/Inter.ttf" # optional TTF/OTF override
+  # track_duration: 6.0           # seconds track card stays visible (0 = until next track)
+
+visuals:
+  # change_interval: 60.0         # max seconds between automatic shader changes (0 = track changes only)
+  # transition_duration: 6.0      # cross-fade seconds for automatic shader changes
+  # breakdown_detection: true     # switch to calmer shaders during sustained low-energy dips
+  # vignette: 0.35                # edge-softening vignette 0..1 (0 = off)
+  # image: "./logo.png"           # optional default image texture bound to uImage
+  # calm_shaders: [...]           # optional override pool for breakdowns
+  # energetic_shaders: [...]      # optional override pool for energetic sections
+  # params:                       # optional global defaults for uParam1..3 (see below)
+  #   param1:
+  #     min: 0.2
+  #     max: 0.9
+  #     audio_reactive: true
+  #     audio_source: "bass"      # bass | mid | high | rms | beat
 
 tracks:
   - start: "00:00"
@@ -71,9 +90,39 @@ tracks:
     art: "./covers/track1.jpg"
     shader: "neon_grid.frag"
     # image: "./logo.png"           # optional image texture bound to uImage
+    # waveform_style: "circular"    # optional per-track waveform override
     transition: "dissolve"          # dissolve | noise_dissolve | radial | wipe | wipe_vertical | wipe_diagonal | zoom_blur | pixelate | swirl | blinds
     transition_duration: 6.0        # seconds leading UP TO start
+    # params:                       # optional per-track overrides for uParam1..3
+    #   param2:
+    #     audio_reactive: true
+    #     audio_source: "mid"
+
+# Optional explicit cues (overrides automatic shader rotation when shaders are specified)
+# timeline:
+#   - start: "01:30"
+#     shader: "aurora_nebula.frag"
+#     waveform_style: "spectrum"
+#     transition: "radial"
+#     transition_duration: 4.0
+#     params:
+#       param1:
+#         min: 0.1
+#         max: 0.8
+#         audio_reactive: true
+#         audio_source: "beat"
 ```
+
+### Shader Parameters (`params` & `audio_reactive`)
+
+Each track shader receives three evolving uniforms (`uParam1`, `uParam2`, `uParam3`) in `0..1`. You can tune them globally under `visuals.params` and override individual fields per track (`tracks[].params`) or per cue (`timeline[].params`).
+
+| Field | Default | Description |
+| --- | --- | --- |
+| `min` | `0.0` | Lower bound (`0..1`) to map the parameter into |
+| `max` | `1.0` | Upper bound (`0..1`) to map the parameter into |
+| `audio_reactive` | `false` | When `true`, blends the slow sinusoidal drift with the chosen audio signal (`35%` drift + `65%` audio) |
+| `audio_source` | `bass` / `mid` / `high` | Audio signal for `param1` / `param2` / `param3` respectively. One of `bass`, `mid`, `high`, `rms`, or `beat` |
 
 Timestamps accept `SS`, `MM:SS`, or `HH:MM:SS` (with optional fractional seconds). If a track's cover image is missing or empty, a stylized gradient vinyl-disc placeholder is rendered automatically.
 

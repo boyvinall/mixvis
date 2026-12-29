@@ -1,0 +1,82 @@
+# Demo clip for matrix_rain.frag (Energetic)
+# Steps uParam1..3 through MIN (0.0) and MAX (1.0), holding other params at 0.5.
+
+mix:
+  audio: "../retro-breaks/beats.flac"
+  output: "./26_matrix_rain.mp4"
+  width: 960
+  height: 540
+  fps: 30
+
+overlay:
+  waveform_style: "mirrored_bars"
+  position: "bottom"
+  track_duration: 0
+
+visuals:
+  change_interval: 0
+  transition_duration: 0.0
+  breakdown_detection: false
+  vignette: 0.0
+
+tracks:
+  - start: "00:00"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam1 MIN (0.0) — Column density"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:04"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam1 MAX (1.0) — Column density"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:08"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam2 MIN (0.0) — Rain fall speed"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:12"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam2 MAX (1.0) — Rain fall speed"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:16"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam3 MIN (0.0) — Glyph tint (green ↔ cyan/magenta)"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "00:20"
+    artist: "matrix_rain.frag [Energetic]"
+    title: "uParam3 MAX (1.0) — Glyph tint (green ↔ cyan/magenta)"
+    shader: "matrix_rain.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}

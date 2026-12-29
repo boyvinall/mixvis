@@ -33,21 +33,21 @@ float map(vec3 p) {
     q.xz *= rot(uTime * 0.55);
     q.xy *= rot(uTime * 0.37);
 
-    float oct = sdOctahedron(q, 0.95 + 0.18 * uBass);
-    float sphere = length(q) - (0.72 + 0.14 * uMid);
-    float morph = clamp(0.2 + 0.6 * uParam1 + 0.2 * sin(uTime * 0.45), 0.0, 1.0);
+    float oct = sdOctahedron(q, 1.12 + 0.10 * uBass);
+    float sphere = length(q) - (0.68 + 0.08 * uMid);
+    float morph = clamp(uParam1, 0.0, 1.0);
     float core = mix(oct, sphere, morph);
 
     // Orbiting dual rings.
     vec3 r1 = p;
     r1.yz *= rot(uTime * 0.65 + 0.7);
     r1.xy *= rot(0.5);
-    float torus1 = sdTorus(r1, vec2(1.22 + 0.40 * uParam2 + 0.12 * uBass, 0.065 + 0.025 * uBeat));
+    float torus1 = sdTorus(r1, vec2(mix(0.90, 2.05, uParam2) + 0.08 * uBass, 0.068 + 0.018 * uBeat));
 
     vec3 r2 = p;
     r2.xz *= rot(-uTime * 0.52);
     r2.yz *= rot(1.1);
-    float torus2 = sdTorus(r2, vec2(1.52 + 0.42 * uParam2 + 0.10 * uMid, 0.05 + 0.02 * uHigh));
+    float torus2 = sdTorus(r2, vec2(mix(1.12, 2.45, uParam2) + 0.08 * uMid, 0.055 + 0.015 * uHigh));
 
     return min(core, min(torus1, torus2));
 }
@@ -65,7 +65,7 @@ void main() {
     vec2 uv = vUV * 2.0 - 1.0;
     uv.x *= uResolution.x / max(uResolution.y, 1.0);
 
-    vec3 ro = vec3(0.0, 0.0, 4.1 - 0.35 * uBass);
+    vec3 ro = vec3(0.0, 0.0, 4.1 - 0.12 * uBass);
     vec3 rd = normalize(vec3(uv, -1.65));
 
     float t = 0.0;
@@ -84,8 +84,13 @@ void main() {
     }
 
     vec3 col = mix(vec3(0.015, 0.012, 0.045), vec3(0.06, 0.02, 0.12), smoothstep(-1.0, 1.0, uv.y));
-    vec3 glowCol = mix(vec3(0.15, 0.90, 1.0), vec3(1.0, 0.25, 0.72), clamp(0.15 + 0.7 * uParam3 + 0.15 * sin(uTime * 0.5), 0.0, 1.0));
-    col += glowCol * glow * (0.45 + 0.65 * uBeat);
+    vec3 glowCool = vec3(0.10, 0.92, 1.00);
+    vec3 glowMid  = vec3(0.92, 0.24, 0.85);
+    vec3 glowWarm = vec3(1.00, 0.56, 0.12);
+    vec3 glowCol = uParam3 < 0.5
+        ? mix(glowCool, glowMid, uParam3 * 2.0)
+        : mix(glowMid, glowWarm, (uParam3 - 0.5) * 2.0);
+    col += glowCol * glow * (0.55 + 0.30 * uBeat);
 
     if (hit > 0.0) {
         vec3 p = ro + rd * hit;
@@ -99,10 +104,14 @@ void main() {
         float spec1 = pow(max(dot(reflect(-l1, n), v), 0.0), 32.0);
         float fresnel = pow(1.0 - max(dot(n, v), 0.0), 3.0);
 
-        vec3 base = mix(vec3(0.08, 0.12, 0.22), vec3(0.22, 0.08, 0.30), 0.5 + 0.5 * n.y);
+        vec3 baseA = mix(vec3(0.05, 0.14, 0.28), vec3(0.28, 0.10, 0.14), uParam3);
+        vec3 baseB = mix(vec3(0.12, 0.24, 0.36), vec3(0.36, 0.16, 0.08), uParam3);
+        vec3 base = mix(baseA, baseB, 0.5 + 0.5 * n.y);
+        vec3 rimCol = mix(vec3(0.15, 0.95, 1.0), vec3(1.0, 0.55, 0.15), uParam3);
+        vec3 specCol = mix(vec3(0.45, 0.95, 1.0), vec3(1.0, 0.72, 0.28), uParam3);
         vec3 surf = base * (0.3 + 0.9 * diff1);
-        surf += vec3(0.18, 0.92, 1.0) * (diff2 * 0.45 + fresnel * (0.8 + 0.6 * uHigh));
-        surf += vec3(1.0, 0.40, 0.80) * spec1 * (0.7 + 0.6 * uBeat);
+        surf += rimCol * (diff2 * 0.45 + fresnel * (0.85 + 0.35 * uHigh));
+        surf += specCol * spec1 * (0.7 + 0.35 * uBeat);
 
         float fog = exp(-hit * 0.16);
         col = mix(col, surf, fog);

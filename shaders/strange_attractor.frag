@@ -16,12 +16,17 @@ uniform sampler2D uPrevFrame;
 
 const float TAU = 6.28318530718;
 
-vec3 palette(float t) {
-    vec3 a = vec3(0.48, 0.45, 0.56);
-    vec3 b = vec3(0.50, 0.46, 0.42);
-    vec3 c = vec3(1.0, 1.0, 1.0);
-    vec3 d = vec3(0.14, 0.42, 0.76);
-    return a + b * cos(TAU * (c * t + d));
+vec3 palette(float t, float shift) {
+    vec3 coolA = vec3(0.08, 0.85, 1.00);
+    vec3 coolB = vec3(0.12, 0.98, 0.62);
+    vec3 midA  = vec3(0.92, 0.18, 0.88);
+    vec3 midB  = vec3(0.32, 0.55, 1.00);
+    vec3 warmA = vec3(1.00, 0.58, 0.10);
+    vec3 warmB = vec3(1.00, 0.18, 0.30);
+
+    vec3 a = shift < 0.5 ? mix(coolA, midA, shift * 2.0) : mix(midA, warmA, (shift - 0.5) * 2.0);
+    vec3 b = shift < 0.5 ? mix(coolB, midB, shift * 2.0) : mix(midB, warmB, (shift - 0.5) * 2.0);
+    return mix(a, b, 0.5 + 0.5 * cos(TAU * t));
 }
 
 void main() {
@@ -49,7 +54,7 @@ void main() {
         vec2 pt = vec2(x, y) * (0.9 + 0.14 * uBass);
         float d = length(p - pt);
         float glow = exp(-d * (28.0 - 6.0 * uBeat)) * (0.28 + 0.32 * uMid);
-        draw += palette(uParam3 + fi * 0.12 + uTime * 0.05) * glow;
+        draw += palette(fi * 0.12 + uTime * 0.05, uParam3) * glow;
     }
 
     // Clamp instead of recursively tone-mapping so trails stay luminous.

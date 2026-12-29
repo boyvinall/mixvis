@@ -76,6 +76,7 @@ func TestLoadFragmentSourceEmbedded(t *testing.T) {
 		"bouncing_ball.frag",
 		"rainbow_prism.frag",
 		"pulsing_checkerboard.frag",
+		"prism_rings.frag",
 	}
 	for _, path := range cases {
 		src, err := LoadFragmentSource(path)

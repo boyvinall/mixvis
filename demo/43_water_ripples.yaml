@@ -1,0 +1,82 @@
+# Demo clip for water_ripples.frag (Calm)
+# Steps uParam1..3 through MIN (0.0) and MAX (1.0), holding other params at 0.5.
+
+mix:
+  audio: "../retro-breaks/beats.flac"
+  output: "./43_water_ripples.mp4"
+  width: 960
+  height: 540
+  fps: 30
+
+overlay:
+  waveform_style: "mirrored_bars"
+  position: "bottom"
+  track_duration: 0
+
+visuals:
+  change_interval: 0
+  transition_duration: 0.0
+  breakdown_detection: false
+  vignette: 0.0
+
+tracks:
+  - start: "00:00"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam1 MIN (0.0) — Ripple spatial frequency"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.0, max: 0.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:04"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam1 MAX (1.0) — Ripple spatial frequency"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 1.0, max: 1.0, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:08"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam2 MIN (0.0) — Wave propagation speed"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.0, max: 0.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:12"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam2 MAX (1.0) — Wave propagation speed"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 1.0, max: 1.0, audio_reactive: false}
+      param3: {min: 0.5, max: 0.5, audio_reactive: false}
+  - start: "00:16"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam3 MIN (0.0) — Water tint (teal ↔ sapphire/violet)"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 0.0, max: 0.0, audio_reactive: false}
+  - start: "00:20"
+    artist: "water_ripples.frag [Calm]"
+    title: "uParam3 MAX (1.0) — Water tint (teal ↔ sapphire/violet)"
+    shader: "water_ripples.frag"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.5, max: 0.5, audio_reactive: false}
+      param2: {min: 0.5, max: 0.5, audio_reactive: false}
+      param3: {min: 1.0, max: 1.0, audio_reactive: false}

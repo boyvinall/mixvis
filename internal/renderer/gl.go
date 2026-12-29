@@ -26,46 +26,68 @@ type fbo struct {
 	tex uint32
 }
 
-// Renderer manages the hidden GLFW/OpenGL context, offscreen FBOs, and compiled GLSL programs.
+// Options configures Renderer creation.
+type Options struct {
+	DissolvePath string // Optional override for dissolve fragment shader (defaults to DefaultDissolveShader)
+	Visible      bool   // Show a visible, resizable OpenGL preview window instead of a hidden context
+}
+
+// Renderer manages the GLFW/OpenGL context, offscreen FBOs, and compiled GLSL programs.
 // All methods MUST be called on the main OS thread (runtime.LockOSThread).
 type Renderer struct {
-	width    int
-	height   int
-	window   *glfw.Window
-	quadVAO  uint32
-	quadVBO  uint32
-	fboA     fbo
-	fboB     fbo
-	fboOut   fbo
-	fboPrev  fbo
-	dissolve dissolveProgram
-	programs map[string]trackProgram
-	images   map[string]uint32
-	emptyTex uint32
-	vignette float64
-	pbos     [2]uint32
-	pboIdx   int
-	pboPrimed bool
-	closed   bool
+	width      int
+	height     int
+	window     *glfw.Window
+	quadVAO    uint32
+	quadVBO    uint32
+	fboA       fbo
+	fboB       fbo
+	fboOut     fbo
+	fboPrev    fbo
+	dissolve   dissolveProgram
+	programs   map[string]trackProgram
+	images     map[string]uint32
+	emptyTex   uint32
+	displayTex uint32
+	vignette   float64
+	pbos       [2]uint32
+	pboIdx     int
+	pboPrimed  bool
+	closed     bool
 }
 
 // New initializes the offscreen OpenGL context and compiles all track shaders + dissolve.frag.
 func New(width, height int, tracks []config.Track) (*Renderer, error) {
-	return NewWithDissolve(width, height, DefaultDissolveShader, tracks)
+	return NewWithOptions(width, height, Options{DissolvePath: DefaultDissolveShader}, tracks)
 }
 
 // NewWithDissolve is like New but allows specifying the dissolve fragment shader path.
 func NewWithDissolve(width, height int, dissolvePath string, tracks []config.Track) (*Renderer, error) {
+	return NewWithOptions(width, height, Options{DissolvePath: dissolvePath}, tracks)
+}
+
+// NewWithOptions initializes the OpenGL context using opts and compiles all track shaders + dissolve.frag.
+func NewWithOptions(width, height int, opts Options, tracks []config.Track) (*Renderer, error) {
 	if width <= 0 || height <= 0 {
 		return nil, fmt.Errorf("invalid renderer dimensions: %dx%d", width, height)
+	}
+	dissolvePath := opts.DissolvePath
+	if dissolvePath == "" {
+		dissolvePath = DefaultDissolveShader
 	}
 
 	if err := glfw.Init(); err != nil {
 		return nil, fmt.Errorf("init glfw: %w", err)
 	}
 
-	glfw.WindowHint(glfw.Visible, glfw.False)
-	glfw.WindowHint(glfw.Resizable, glfw.False)
+	visible := glfw.False
+	resizable := glfw.False
+	if opts.Visible {
+		visible = glfw.True
+		resizable = glfw.True
+	}
+	glfw.WindowHint(glfw.Visible, visible)
+	glfw.WindowHint(glfw.Resizable, resizable)
 	glfw.WindowHint(glfw.ContextVersionMajor, 3)
 	glfw.WindowHint(glfw.ContextVersionMinor, 3)
 	glfw.WindowHint(glfw.OpenGLProfile, glfw.OpenGLCoreProfile)
@@ -74,9 +96,12 @@ func NewWithDissolve(width, height int, dissolvePath string, tracks []config.Tra
 	window, err := glfw.CreateWindow(width, height, "mixvis", nil, nil)
 	if err != nil {
 		glfw.Terminate()
-		return nil, fmt.Errorf("create hidden glfw window: %w", err)
+		return nil, fmt.Errorf("create glfw window: %w", err)
 	}
 	window.MakeContextCurrent()
+	if opts.Visible {
+		glfw.SwapInterval(1)
+	}
 
 	if err := gl.Init(); err != nil {
 		window.Destroy()
@@ -481,6 +506,108 @@ func (r *Renderer) copyFBO(srcID, dstID uint32) {
 	gl.BindFramebuffer(gl.FRAMEBUFFER, 0)
 }
 
+// PresentRGBA uploads a top-left-oriented RGBA frame (as returned by RenderFrame +
+// overlay compositing) and displays it right-side-up in the preview window.
+func (r *Renderer) PresentRGBA(rgba []byte) error {
+	if r.closed || r.window == nil {
+		return fmt.Errorf("renderer is closed")
+	}
+	needed := r.width * r.height * 4
+	if len(rgba) < needed {
+		return fmt.Errorf("rgba buffer too small: got %d, want >= %d", len(rgba), needed)
+	}
+
+	if r.displayTex == 0 {
+		gl.GenTextures(1, &r.displayTex)
+		gl.BindTexture(gl.TEXTURE_2D, r.displayTex)
+		gl.PixelStorei(gl.UNPACK_ALIGNMENT, 1)
+		gl.TexImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, int32(r.width), int32(r.height), 0, gl.RGBA, gl.UNSIGNED_BYTE, gl.Ptr(rgba))
+		gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+		gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+		gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+		gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+	} else {
+		gl.BindTexture(gl.TEXTURE_2D, r.displayTex)
+		gl.PixelStorei(gl.UNPACK_ALIGNMENT, 1)
+		gl.TexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, int32(r.width), int32(r.height), gl.RGBA, gl.UNSIGNED_BYTE, gl.Ptr(rgba))
+	}
+
+	fbW, fbH := r.window.GetFramebufferSize()
+	if fbW <= 0 || fbH <= 0 {
+		fbW, fbH = r.width, r.height
+	}
+
+	gl.BindFramebuffer(gl.FRAMEBUFFER, 0)
+	gl.Viewport(0, 0, int32(fbW), int32(fbH))
+	gl.UseProgram(r.dissolve.id)
+
+	gl.ActiveTexture(gl.TEXTURE0)
+	gl.BindTexture(gl.TEXTURE_2D, r.displayTex)
+	if r.dissolve.uTexA >= 0 {
+		gl.Uniform1i(r.dissolve.uTexA, 0)
+	}
+	gl.ActiveTexture(gl.TEXTURE1)
+	gl.BindTexture(gl.TEXTURE_2D, r.displayTex)
+	if r.dissolve.uTexB >= 0 {
+		gl.Uniform1i(r.dissolve.uTexB, 1)
+	}
+	if r.dissolve.uProgress >= 0 {
+		gl.Uniform1f(r.dissolve.uProgress, 0)
+	}
+	if r.dissolve.uMode >= 0 {
+		gl.Uniform1i(r.dissolve.uMode, modeDissolve)
+	}
+	if r.dissolve.uVignette >= 0 {
+		gl.Uniform1f(r.dissolve.uVignette, 0)
+	}
+
+	gl.BindVertexArray(r.quadVAO)
+	gl.DrawArrays(gl.TRIANGLES, 0, 6)
+
+	r.window.SwapBuffers()
+	glfw.PollEvents()
+	return nil
+}
+
+// ShouldClose reports whether the preview window has been closed or quit was requested (Esc/Q).
+func (r *Renderer) ShouldClose() bool {
+	if r.closed || r.window == nil {
+		return true
+	}
+	return r.window.ShouldClose() ||
+		r.window.GetKey(glfw.KeyEscape) == glfw.Press ||
+		r.window.GetKey(glfw.KeyQ) == glfw.Press
+}
+
+// SetWindowTitle updates the GLFW window title bar.
+func (r *Renderer) SetWindowTitle(title string) {
+	if !r.closed && r.window != nil {
+		r.window.SetTitle(title)
+	}
+}
+
+// SpacePressed reports whether the Space key is currently held down in the preview window.
+func (r *Renderer) SpacePressed() bool {
+	return !r.closed && r.window != nil && r.window.GetKey(glfw.KeySpace) == glfw.Press
+}
+
+// LeftPressed reports whether the Left Arrow key is currently held down in the preview window.
+func (r *Renderer) LeftPressed() bool {
+	return !r.closed && r.window != nil && r.window.GetKey(glfw.KeyLeft) == glfw.Press
+}
+
+// RightPressed reports whether the Right Arrow key is currently held down in the preview window.
+func (r *Renderer) RightPressed() bool {
+	return !r.closed && r.window != nil && r.window.GetKey(glfw.KeyRight) == glfw.Press
+}
+
+// PollEvents processes pending GLFW window events.
+func (r *Renderer) PollEvents() {
+	if !r.closed && r.window != nil {
+		glfw.PollEvents()
+	}
+}
+
 // Close releases OpenGL resources and terminates GLFW. Safe to call multiple times.
 func (r *Renderer) Close() {
 	if r.closed {
@@ -509,6 +636,10 @@ func (r *Renderer) Close() {
 	if r.emptyTex != 0 {
 		gl.DeleteTextures(1, &r.emptyTex)
 		r.emptyTex = 0
+	}
+	if r.displayTex != 0 {
+		gl.DeleteTextures(1, &r.displayTex)
+		r.displayTex = 0
 	}
 
 	if r.dissolve.id != 0 {

@@ -64,8 +64,8 @@ void main() {
         steps = float(i) / 48.0;
     }
 
-    vec3 colA = palette(t * 0.28 + uParam3 + uTime * 0.06);
-    vec3 colB = palette(steps * 1.2 + uParam3 + 0.45 + 0.2 * uHigh);
+    vec3 colA = palette(t * 0.28 + uParam3 * 0.5 + uTime * 0.06);
+    vec3 colB = palette(steps * 1.2 + uParam3 * 0.5 + 0.45 + 0.2 * uHigh);
     vec3 col = mix(vec3(0.015, 0.01, 0.04), colA, (1.0 - steps) * 0.85);
     col += colB * glow * (0.48 + 0.65 * uBeat);
 

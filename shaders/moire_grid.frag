@@ -55,8 +55,8 @@ void main() {
     float lattice = smoothstep(0.35, 0.96, abs(grid));
     float combined = mix(sharp, sharp * 0.65 + lattice * 0.55, 0.42 + 0.25 * uHigh);
 
-    vec3 colA = palette(uParam3 + rA * 0.55 - uTime * 0.08);
-    vec3 colB = palette(uParam3 + 0.45 + rB * 0.45 + uTime * 0.06);
+    vec3 colA = palette(uParam3 * 0.5 + rA * 0.55 - uTime * 0.08);
+    vec3 colB = palette(uParam3 * 0.5 + 0.45 + rB * 0.45 + uTime * 0.06);
     vec3 col = mix(colA, colB, 0.5 + 0.5 * moire) * combined;
 
     // Electric highlight along peak constructive interference.

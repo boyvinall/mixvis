@@ -17,7 +17,7 @@ const float TAU = 6.28318530718;
 
 float waveHeight(vec2 p, float t) {
     float h = 0.0;
-    float amp = mix(0.28, 0.72, uParam1) + 0.18 * uBass;
+    float amp = mix(0.18, 1.85, uParam1) + 0.15 * uBass;
     h += sin(p.x * 0.85 + t * 1.4) * cos(p.y * 0.65 - t * 1.1) * 0.45;
     h += sin(p.x * 1.9 - p.y * 1.1 + t * 2.1) * 0.22;
     h += cos(p.x * 3.4 + p.y * 2.6 - t * 2.8) * 0.10;
@@ -73,12 +73,12 @@ void main() {
 
         // Crest neon foam lines.
         float h = waveHeight(wp, t * 0.65);
-        float foam = smoothstep(0.32, 0.62, h) * (0.35 + 0.65 * uHigh);
+        float foam = smoothstep(0.22, 0.58, h) * (0.45 + 0.55 * uHigh);
 
         vec3 deepWater = vec3(0.01, 0.025, 0.08);
         col = mix(deepWater, horizonCol * 0.65, fresnel * 0.9);
-        col += mix(horizonCol, vec3(1.0, 0.95, 1.0), 0.5) * spec * (1.1 + 0.8 * uBeat);
-        col += accentCol * foam * 0.45;
+        col += mix(horizonCol, vec3(1.0, 0.95, 1.0), 0.5) * spec * (1.1 + 0.35 * uBeat);
+        col += accentCol * foam * 0.65;
 
         // Atmospheric horizon mist blending ocean smoothly into sky.
         float fog = exp(-depth * 7.5);

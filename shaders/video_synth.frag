@@ -51,7 +51,7 @@ void main() {
     float lineCore = exp(-dist * 110.0) * (0.55 + 0.85 * uBeat);
     float lineHalo = exp(-dist * 26.0) * (0.22 + 0.35 * uMid);
 
-    vec3 colLine = palette(uParam3 + rowNorm * 0.65 + wave * 0.2 + uTime * 0.09);
+    vec3 colLine = palette(uParam3 * 0.5 + rowNorm * 0.65 + wave * 0.2 + uTime * 0.09);
     vec3 synth = colLine * (lineCore + lineHalo);
 
     // Occasional bright crest sparkle tied to high frequencies.

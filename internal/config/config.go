@@ -112,7 +112,7 @@ type TimelineEvent struct {
 	Image              string        `yaml:"image"`               // Optional image path bound to uImage
 	WaveformStyle      string        `yaml:"waveform_style"`      // Optional waveform style change at this timestamp
 	Transition         string        `yaml:"transition"`          // dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, or blinds
-	TransitionDuration float64       `yaml:"transition_duration"` // Seconds leading up to start
+	TransitionDuration float64       `yaml:"transition_duration"` // Seconds starting at start
 	Params             *ShaderParams `yaml:"params"`              // Optional per-cue shader parameter overrides
 	StartSec           float64       `yaml:"-"`                   // Parsed timestamp in seconds
 }
@@ -251,20 +251,28 @@ var DefaultEnergeticShaders = []string{
 	"hyperspace_stars.frag",
 	"bouncing_ball.frag",
 	"pulsing_checkerboard.frag",
+	"prism_rings.frag",
 }
 
 // ResolveWaveformStyle returns the waveform style active at timestamp t (in seconds).
 // Explicit timeline waveform_style cues take precedence over per-track and overlay rotation rules.
+// For timeline cues that also specify a shader and transition_duration > 0, the new waveform
+// style takes effect once the transition completes (start + transition_duration).
 func (c *Config) ResolveWaveformStyle(t float64, track Track) string {
 	var cueStyle string
 	for _, ev := range c.Timeline {
 		if ev.WaveformStyle == "" {
 			continue
 		}
-		if ev.StartSec <= t {
-			cueStyle = ev.WaveformStyle
-		} else {
+		if ev.StartSec > t {
 			break
+		}
+		effectiveStart := ev.StartSec
+		if ev.Shader != "" && ev.TransitionDuration > 0 {
+			effectiveStart += ev.TransitionDuration
+		}
+		if effectiveStart <= t {
+			cueStyle = ev.WaveformStyle
 		}
 	}
 	if cueStyle != "" {

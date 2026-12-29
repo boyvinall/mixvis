@@ -11,7 +11,7 @@ uniform float uHigh;
 uniform float uBeat;
 uniform float uParam1; // Cloud billow scale
 uniform float uParam2; // Drift speed multiplier
-uniform float uParam3; // Internal glow palette (warm amber <-> violet/cyan)
+uniform float uParam3; // Palette (sunset amber <-> violet <-> arctic cyan)
 
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -34,7 +34,7 @@ float fbm(vec2 p) {
     mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
     for (int i = 0; i < 5; i++) {
         v += a * noise(p);
-        p = m * p * 2.04 + vec2(2.3, 5.1);
+        p = m * p * 2.03 + vec2(2.3, 5.1);
         a *= 0.5;
     }
     return v;
@@ -44,34 +44,67 @@ void main() {
     vec2 p = vUV * 2.0 - 1.0;
     p.x *= uResolution.x / max(uResolution.y, 1.0);
 
-    float scale = 1.4 + 1.2 * uParam1;
-    float speed = 0.08 + 0.14 * uParam2;
-    vec3 col = mix(vec3(0.025, 0.012, 0.055), vec3(0.06, 0.02, 0.10), smoothstep(-1.0, 1.0, p.y));
+    // Rich 3-stop atmospheric palette.
+    vec3 skyTop = uParam3 < 0.5
+        ? mix(vec3(0.06, 0.08, 0.24), vec3(0.08, 0.03, 0.18), uParam3 * 2.0)
+        : mix(vec3(0.08, 0.03, 0.18), vec3(0.02, 0.07, 0.18), (uParam3 - 0.5) * 2.0);
+    vec3 skyHor = uParam3 < 0.5
+        ? mix(vec3(0.62, 0.24, 0.18), vec3(0.45, 0.12, 0.42), uParam3 * 2.0)
+        : mix(vec3(0.45, 0.12, 0.42), vec3(0.06, 0.42, 0.55), (uParam3 - 0.5) * 2.0);
+    vec3 litCol = uParam3 < 0.5
+        ? mix(vec3(1.00, 0.72, 0.36), vec3(1.00, 0.45, 0.82), uParam3 * 2.0)
+        : mix(vec3(1.00, 0.45, 0.82), vec3(0.42, 0.96, 1.00), (uParam3 - 0.5) * 2.0);
+    vec3 shdCol = uParam3 < 0.5
+        ? mix(vec3(0.18, 0.10, 0.22), vec3(0.16, 0.06, 0.26), uParam3 * 2.0)
+        : mix(vec3(0.16, 0.06, 0.26), vec3(0.04, 0.14, 0.28), (uParam3 - 0.5) * 2.0);
 
-    vec3 glowA = mix(vec3(1.0, 0.42, 0.16), vec3(0.20, 0.78, 1.0), uParam3);
-    vec3 glowB = mix(vec3(0.82, 0.18, 0.58), vec3(0.68, 0.22, 1.0), uParam3);
+    // Sky gradient + radiant off-center sun/moon source.
+    float skyT = smoothstep(-0.85, 0.95, p.y);
+    vec3 sky = mix(skyHor, skyTop, pow(skyT, 0.75));
+    vec2 sunPos = vec2(0.28, 0.22);
+    vec2 toSun = normalize(sunPos - p + vec2(0.0001));
+    float sunDist = length(p - sunPos);
+    sky += litCol * exp(-sunDist * 3.4) * (0.65 + 0.20 * uBass);
+    sky += mix(litCol, vec3(1.0, 0.98, 0.92), 0.75) * smoothstep(0.20, 0.06, sunDist) * 0.95;
 
-    // Three parallax cloud strata lit softly from within.
-    for (float i = 0.0; i < 3.0; i++) {
-        float layer = i + 1.0;
-        vec2 uv = p * (scale * (0.75 + 0.35 * layer)) + vec2(uTime * speed * layer, -uTime * speed * 0.4 * layer);
-        float d = fbm(uv + vec2(i * 3.7, i * 1.9));
-        float density = smoothstep(0.32, 0.84, d);
+    float scale = mix(1.0, 3.6, uParam1);
+    float speed = mix(0.06, 0.55, uParam2);
+    float forwardScatter = pow(max(0.0, 1.0 - sunDist * 0.55), 3.0);
 
-        // Offset sample toward light source for soft volumetric scattering.
-        float lit = smoothstep(0.25, 0.90, fbm(uv + vec2(0.28, 0.22)));
-        float scatter = clamp(density - lit * 0.45 + 0.35, 0.0, 1.0);
+    // Front-to-back volumetric cloud compositing with directional self-shadowing.
+    vec3 acc = vec3(0.0);
+    float trans = 1.0;
 
-        vec3 layerCol = mix(glowB, glowA, scatter);
-        float pulse = 0.28 + 0.22 * uMid + 0.24 * uBeat * (1.0 - i * 0.25);
-        col = mix(col, col + layerCol * pulse, density * (0.55 - 0.1 * i));
+    for (int i = 0; i < 4; i++) {
+        float fi = float(i);
+        float layerScale = scale * (0.72 + 0.36 * fi);
+        vec2 drift = vec2(uTime * speed * (0.65 + 0.32 * fi), -uTime * speed * 0.14 * (fi + 1.0));
+        vec2 uv = p * layerScale + drift + vec2(fi * 4.3, fi * 2.7);
+
+        // Gentle organic domain warp so clouds billow instead of looking like flat noise.
+        vec2 warp = vec2(fbm(uv * 0.65 + 1.7), fbm(uv * 0.65 + vec2(5.2, 2.9)));
+        float baseN = fbm(uv + (warp - 0.5) * 0.85);
+        float density = smoothstep(0.36, 0.78, baseN);
+
+        if (density > 0.001) {
+            // Directional light sample toward the sun for Beer-Lambert self-shadowing.
+            float lightN = fbm(uv + (warp - 0.5) * 0.85 + toSun * 0.22);
+            float shadow = exp(-max(0.0, lightN - 0.28) * 3.8);
+            float silverLining = smoothstep(0.0, 0.55, density) * (1.0 - smoothstep(0.45, 0.95, density));
+
+            vec3 cloudCol = mix(shdCol, litCol, clamp(shadow * 0.85 + 0.18 + 0.25 * forwardScatter, 0.0, 1.0));
+            cloudCol += mix(litCol, vec3(1.0, 0.97, 0.92), 0.65) * silverLining * (0.35 + 0.65 * forwardScatter) * (0.75 + 0.25 * uHigh);
+            cloudCol *= 0.92 + 0.16 * uMid + 0.12 * uBeat;
+
+            float alpha = density * (0.62 - 0.08 * fi);
+            acc += cloudCol * alpha * trans;
+            trans *= (1.0 - alpha);
+            if (trans < 0.04) break;
+        }
     }
 
-    // Distant warm/violet core bloom.
-    float core = exp(-length(p) * 1.8) * (0.18 + 0.26 * uBass);
-    col += mix(glowA, glowB, 0.5) * core;
-
-    col = col / (1.0 + col * 0.42);
-    col *= clamp(1.18 - 0.28 * dot(p, p), 0.2, 1.0);
+    vec3 col = acc + sky * trans;
+    col = col / (1.0 + col * 0.30);
+    col *= clamp(1.16 - 0.22 * dot(p, p), 0.25, 1.0);
     FragColor = vec4(col, 1.0);
 }

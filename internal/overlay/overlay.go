@@ -59,6 +59,14 @@ func (c *Compositor) Composite(rgba []byte, track config.Track, af audio.FrameDa
 	c.CompositeWithStyle(rgba, track, af, alpha, style)
 }
 
+// WaveformTransition describes an in-progress transition between two waveform styles.
+type WaveformTransition struct {
+	FromStyle string
+	ToStyle   string
+	Mode      string  // Transition mode name matching shader transitions (dissolve, swirl, radial, ...)
+	Progress  float64 // 0.0 (all FromStyle) -> 1.0 (all ToStyle)
+}
+
 // CompositeWithStyle behaves like Composite but uses the explicitly provided waveform style.
 func (c *Compositor) CompositeWithStyle(rgba []byte, track config.Track, af audio.FrameData, alpha float64, style string) {
 	if len(rgba) < c.width*c.height*4 {
@@ -67,6 +75,24 @@ func (c *Compositor) CompositeWithStyle(rgba []byte, track config.Track, af audi
 
 	// Draw live waveform first so track cards sit cleanly above if they ever approach on tiny frames.
 	c.wave.draw(rgba, af, style)
+
+	alpha = clamp01(alpha)
+	if alpha <= 0.001 {
+		return
+	}
+	if card, ok := c.cards[trackKey(track)]; ok {
+		blitPremulOver(rgba, c.width, c.height, card, c.cardX, c.cardY, alpha)
+	}
+}
+
+// CompositeWithTransition behaves like Composite but blends between two waveform styles
+// using the given transition mode and progress (0..1).
+func (c *Compositor) CompositeWithTransition(rgba []byte, track config.Track, af audio.FrameData, alpha float64, tr WaveformTransition) {
+	if len(rgba) < c.width*c.height*4 {
+		return
+	}
+
+	c.wave.drawTransition(rgba, af, tr.FromStyle, tr.ToStyle, tr.Mode, tr.Progress)
 
 	alpha = clamp01(alpha)
 	if alpha <= 0.001 {
