@@ -68,7 +68,8 @@ void main() {
     sky += mix(litCol, vec3(1.0, 0.98, 0.92), 0.75) * smoothstep(0.20, 0.06, sunDist) * 0.95;
 
     float scale = mix(1.0, 3.6, uParam1);
-    float speed = mix(0.06, 0.55, uParam2);
+    // Keep uTime multiplier constant so uParam2 drift never whip-pans at large uTime.
+    float speed = 0.22;
     float forwardScatter = pow(max(0.0, 1.0 - sunDist * 0.55), 3.0);
 
     // Front-to-back volumetric cloud compositing with directional self-shadowing.

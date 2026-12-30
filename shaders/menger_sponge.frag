@@ -29,9 +29,10 @@ vec3 palette(float t) {
 }
 
 // Infinite Menger-inspired carved cross corridor.
-vec2 mapMenger(vec3 p) {
-    float twist = mix(0.0, 0.32, uParam2) * sin(uTime * 0.25);
-    p.xy *= rot(p.z * twist);
+vec2 mapMenger(vec3 p, float rayT) {
+    // Twist by local ray distance (not world p.z, which grows with uTime and causes hyperspin).
+    float twist = mix(0.0, 0.14, uParam2) * sin(uTime * 0.25);
+    p.xy *= rot(rayT * twist);
 
     vec3 q = mod(p + 1.5, 3.0) - 1.5;
     float d = max(abs(q.x), max(abs(q.y), abs(q.z))) - 1.5;
@@ -56,8 +57,8 @@ void main() {
     vec2 uv = vUV * 2.0 - 1.0;
     uv.x *= uResolution.x / max(uResolution.y, 1.0);
 
-    float speed = mix(0.55, 1.45, uParam1);
-    vec3 ro = vec3(0.0, 0.0, uTime * speed);
+    // Keep uTime multiplier constant so uParam1 drift never whip-pans at large uTime.
+    vec3 ro = vec3(0.0, 0.0, uTime * 0.85 + uParam1 * 0.7);
     vec3 rd = normalize(vec3(uv, 1.35));
     rd.xy *= rot(uTime * 0.14);
     rd.xz *= rot(0.16 * sin(uTime * 0.27));
@@ -69,7 +70,7 @@ void main() {
 
     for (int i = 0; i < 64; i++) {
         vec3 p = ro + rd * t;
-        vec2 res = mapMenger(p);
+        vec2 res = mapMenger(p, t);
         float d = res.x;
         minTrap = min(minTrap, res.y);
         glow += exp(-abs(d) * 28.0) * 0.042;

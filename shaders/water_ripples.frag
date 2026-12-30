@@ -20,8 +20,8 @@ void main() {
     p.x *= uResolution.x / max(uResolution.y, 1.0);
 
     float freq = mix(10.0, 22.0, uParam1);
-    float speed = mix(1.4, 3.4, uParam2);
-    float t = uTime * speed;
+    // Keep uTime multiplier constant so uParam2 drift never causes phase jumps at large uTime.
+    float t = uTime * 2.1 + uParam2 * 1.6;
 
     // Three gentle orbiting ripple emitters creating smooth water interference.
     float wave = 0.0;

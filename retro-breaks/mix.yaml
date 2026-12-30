@@ -1,0 +1,650 @@
+mix:
+  audio: "./beats.flac"
+  output: "./retro-breaks.mp4"
+  width: 1920
+  height: 1080
+  fps: 60
+
+overlay:
+  waveform_style: "mirrored_bars"
+  waveform_styles: ["mirrored_bars", "line", "bars", "circular", "spectrum"]
+  waveform_change_interval: 120
+  position: "bottom"
+  track_duration: 0
+
+visuals:
+  change_interval: 0        # Disabled when explicit timeline[] cues define shader changes
+  transition_duration: 6.0  # Default cross-fade seconds
+  breakdown_detection: false
+  vignette: 0.35            # Edge-softening vignette strength 0..1 (0 = off, breathes over time)
+  # Explicit shader pools covering all 50 built-in shaders (documented in ../shaders/README.md):
+  calm_shaders: ["aurora_nebula.frag", "metaballs.frag", "starfield.frag", "oscilloscope.frag", "ember_gate.frag", "liquid_chrome.frag", "caustics.frag", "volumetric_clouds.frag", "reaction_diffusion.frag", "oil_slick.frag", "accretion_disk.frag", "water_ripples.frag", "sacred_mandala.frag", "flow_ribbons.frag", "stained_glass.frag", "halftone_dots.frag", "strange_attractor.frag", "hyperbolic_tile.frag", "rainbow_prism.frag"]
+  energetic_shaders: ["neon_grid.frag", "fractal_tunnel.frag", "plasma_rings.frag", "voronoi_cells.frag", "wireframe_terrain.frag", "kaleidoscope.frag", "raymarched_shapes.frag", "arena_lasers.frag", "monolith_corridor.frag", "downspiral.frag", "gyroid_tunnel.frag", "apollonian_fractal.frag", "hex_circuit.frag", "radial_hud.frag", "milkdrop_trails.frag", "truchet_weave.frag", "moire_grid.frag", "mandelbox_flythrough.frag", "kifs_crystal.frag", "crt_scanline_matrix.frag", "video_synth.frag", "neon_ocean.frag", "menger_sponge.frag", "solar_flare.frag", "lightning_arcs.frag", "matrix_rain.frag", "isometric_city.frag", "op_art_wave.frag", "hyperspace_stars.frag", "bouncing_ball.frag", "pulsing_checkerboard.frag"]
+
+# Explicit timeline of shaders, waveform styles, transitions, and per-cue parameters.
+timeline:
+  # New track 1: Ashtrax - Helsinki (Original Mix)
+  - start: "00:00"
+    shader: "neon_grid.frag"
+    waveform_style: "mirrored_bars"
+    transition: "dissolve"
+    transition_duration: 0.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Grid scroll speed
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Sun size
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Neon hue balance (cyan ↔ magenta)
+  - start: "01:20"
+    shader: "starfield.frag"
+    waveform_style: "circular"
+    transition: "dissolve"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 0.3, audio_reactive: false}                     # Warp speed multiplier
+      param2: {min: 0.0, max: 0.05, audio_reactive: true, audio_source: rms}  # Camera roll rate
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}                     # Streak intensity
+  - start: "02:20"
+    shader: "prism_rings.frag"
+    waveform_style: "spectrum"
+    transition: "swirl"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Horizon tilt angle
+      param2: {min: 0.0, max: 0.4, audio_reactive: false}        # Ring density & travel speed
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Rainbow spectrum phase offset
+  - start: "03:18"
+    shader: "metaballs.frag"
+    waveform_style: "line"
+    transition: "radial"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Event horizon radius
+      param2: {min: 0.0, max: 0.5, audio_reactive: false}        # Disk swirl speed
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Disk color temperature (amber ↔ violet/cyan)
+  - start: "05:12"
+    shader: "solar_flare.frag"
+    waveform_style: "bars"
+    transition: "wipe"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Corona turbulence intensity
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Flare radius scale
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Plasma temperature (amber/gold ↔ cyan/violet)
+  - start: "06:40"
+    shader: "hex_circuit.frag"
+    waveform_style: "mirrored_bars"
+    transition: "noise_dissolve"
+    transition_duration: 3.0
+    params:
+      param1: {min: 0.0, max: 0.2, audio_reactive: false}        # Wave choppiness / height
+      param2: {min: 0.0, max: 0.05, audio_reactive: false}        # Forward travel speed
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Sky & reflection palette shift
+  # New track 2: Golden Girls - Kinetic (Hybrid's Audiopyrotechnix Mix)
+  - start: "08:29"
+    shader: "fractal_tunnel.frag"
+    waveform_style: "spectrum"
+    transition: "zoom_blur"
+    transition_duration: 16.0
+    params:
+      param1: {min: 0.0, max: 0.2, audio_reactive: false}        # Twist intensity
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Radial spoke count (6–12)
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Color palette shift
+  - start: "09:47"
+    shader: "caustics.frag"
+    waveform_style: "line"
+    transition: "noise_dissolve"
+    transition_duration: 2.0
+    params:
+      param1: {min: 0.0, max: 0.3, audio_reactive: true, audio_source: rms}        # Caustic cell scale
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Caustic web sharpness
+      param3: {min: 0.0, max: 1.0, audio_reactive: true, audio_source: bass}        # Water tint (deep teal ↔ electric indigo)
+  - start: "11:26"
+    shader: "moire_grid.frag"
+    waveform_style: "bars"
+    transition: "blinds"
+    transition_duration: 3.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: true, audio_source: rms}        # Grid line frequency
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Angular interference offset
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift
+  # New track 3: The Crystal Method - Keep Hope Alive
+  - start: "13:15.65"
+    shader: "plasma_rings.frag"
+    waveform_style: "circular"
+    transition: "swirl"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Ring spatial frequency
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Emitter orbit spread
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette phase offset
+  - start: "15:03"
+    shader: "ember_gate.frag"
+    waveform_style: "circular"
+    transition: "radial"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: true}        # Portal ring radius
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Turbulence distortion amount
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Ember color mix (magenta ↔ amber)
+  # New track 4: The Prodigy - Smack My Bitch Up
+  - start: "16:54"
+    shader: "halftone_dots.frag"
+    waveform_style: "circular"
+    transition: "pixelate"
+    transition_duration: 3.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Dot screen density
+      param2: {min: 0.0, max: 0.05, audio_reactive: false}        # Gradient drift speed
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Pop-art palette shift
+  - start: "18:03"
+    shader: "monolith_corridor.frag"
+    waveform_style: "spectrum"
+    transition: "wipe_vertical"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 0.05, audio_reactive: false}        # Camera forward speed
+      param2: {min: 0.0, max: 0.2, audio_reactive: false}        # Pillar spacing along Z
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Strip accent color (cyan ↔ magenta)
+  - start: "18:51"
+    shader: "rainbow_prism.frag"
+    waveform_style: "line"
+    transition: "swirl"
+    transition_duration: 1.0
+    params:
+      param1: {min: 0.0, max: 0.02, audio_reactive: false}        # Multi-axis rotation speed
+      param2: {min: 0.0, max: 0.01, audio_reactive: true, audio_source: bass}        # Rainbow spectrum cycle speed
+      param3: {min: 0.0, max: 0.1, audio_reactive: false}        # Shape morph (rounded cube ↔ faceted octahedron)
+  - start: "20:02"
+    shader: "kaleidoscope.frag"
+    waveform_style: "line"
+    transition: "dissolve"
+    transition_duration: 3.0
+    params:
+      param1: {min: 0.0, max: 0.5, audio_reactive: true}        # Symmetry fold count (6–12)
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Fractal zoom factor
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette phase offset
+  # New track 5: Way Out West - Domination (Mururoa Mix)
+  - start: "20:52.40"
+    shader: "downspiral.frag"
+    waveform_style: "mirrored_bars"
+    transition: "wipe_diagonal"
+    transition_duration: 24.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Spiral twist tightness
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Arm count (1–8)
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette phase offset
+  - start: "22:26"
+    shader: "bouncing_ball.frag"
+    waveform_style: "bars"
+    transition: "dissolve"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 0.01, audio_reactive: false}        # Bounce speed / tempo
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Ball radius scale
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift (classic Amiga red/white ↔ neon cyan/magenta)
+  - start: "23:51"
+    shader: "milkdrop_trails.frag"
+    waveform_style: "mirrored_bars"
+    transition: "zoom_blur"
+    transition_duration: 12.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Feedback swirl twist rate
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Trail persistence / zoom speed
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift
+  - start: "25:42"
+    shader: "raymarched_shapes.frag"
+    waveform_style: "spectrum"
+    transition: "radial"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Octahedron ↔ sphere morph
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Orbiting ring radius
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Glow color shift (cyan ↔ magenta)
+  # New track 6: Moby - Go (Trentemøller Remix)
+  - start: "27:17.48"
+    shader: "sacred_mandala.frag"
+    waveform_style: "line"
+    transition: "noise_dissolve"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Petal symmetry count (3..12)
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Breathing zoom factor
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift (gold/cyan ↔ rose/violet)
+  - start: "28:40"
+    shader: "oil_slick.frag"
+    waveform_style: "circular"
+    transition: "swirl"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 0.2, audio_reactive: false}        # Domain warp intensity
+      param2: {min: 0.0, max: 0.1, audio_reactive: false}        # Flow drift speed
+      param3: {min: 0.0, max: 0.1, audio_reactive: false}        # Marble palette shift
+  - start: "30:03"
+    shader: "truchet_weave.frag"
+    waveform_style: "bars"
+    transition: "blinds"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 0.02, audio_reactive: false}        # Tile grid density
+      param2: {min: 0.0, max: 0.01, audio_reactive: false}        # Flow pulse speed
+      param3: {min: 0.0, max: 0.1, audio_reactive: false}        # Palette phase shift
+  # New track 7: Aquasky vs Masterblaster - 777
+  - start: "31:10"
+    shader: "apollonian_fractal.frag"
+    waveform_style: "spectrum"
+    transition: "radial"
+    transition_duration: 16.0
+    params:
+      param1: {min: 0.000001, max: 0.001, audio_reactive: false}        # Fractal folding scale
+      param2: {min: 0.0, max: 0.01, audio_reactive: false}        # Lattice drift speed
+      param3: {min: 0.0, max: 0.2, audio_reactive: false}        # Palette shift
+  - start: "32:39"
+    shader: "isometric_city.frag"
+    waveform_style: "mirrored_bars"
+    transition: "wipe_diagonal"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # City grid scale
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Flyover direction (0–180°)
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Neon district palette shift
+  - start: "34:07"
+    shader: "hyperspace_stars.frag"
+    waveform_style: "circular"
+    transition: "zoom_blur"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Travel speed
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Star trail length (0 = pinpoint stars, 1 = long warp trails)
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Color temperature (classic white/blue ↔ cyan/magenta)
+  - start: "35:36"
+    shader: "matrix_rain.frag"
+    waveform_style: "line"
+    transition: "pixelate"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Column density
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Rain fall speed
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Glyph tint (green ↔ cyan/magenta)
+  # New track 8: Plump DJs - System Addict
+  - start: "37:04.44"
+    shader: "arena_lasers.frag"
+    waveform_style: "bars"
+    transition: "blinds"
+    transition_duration: 2.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Laser sweep amplitude
+      param2: {min: 0.25, max: 0.95, audio_reactive: false}      # Atmospheric haze density
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Beam color mix (cyan ↔ magenta)
+  - start: "38:14"
+    shader: "voronoi_cells.frag"
+    waveform_style: "circular"
+    transition: "radial"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.2, max: 0.5, audio_reactive: false}        # Cell density scale
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Border glow sharpness
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Edge palette shift
+  - start: "39:24"
+    shader: "op_art_wave.frag"
+    waveform_style: "spectrum"
+    transition: "swirl"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.3, max: 0.55, audio_reactive: false}       # Stripe density
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Sphere bulge strength
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Tint shift (monochrome ↔ duotone neon)
+  # New track 9: Orbital - Doctor?
+  - start: "40:26.03"
+    shader: "tardis.frag"
+    waveform_style: "mirrored_bars"
+    transition: "wipe_vertical"
+    transition_duration: 32.0
+    params:
+      param1: {min: 0.0, max: 0.6, audio_reactive: false}        # Box scale / tumble angle offset
+      param2: {min: 0.2, max: 0.9, audio_reactive: false}        # Vortex turbulence & glow intensity
+      param3: {min: 0.0, max: 0.35, audio_reactive: false}       # Vortex palette (classic blue/violet ↔ golden/cyan)
+  - start: "41:42"
+    shader: "slit_scan_vortex.frag"
+    waveform_style: "spectrum"
+    transition: "zoom_blur"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.15, max: 0.85, audio_reactive: false}      # Tunnel curvature / sway amplitude
+      param2: {min: 0.2, max: 0.9, audio_reactive: false}        # Ribbon streak density & glow
+      param3: {min: 0.0, max: 0.4, audio_reactive: false}        # Palette (1974 prism blue/magenta ↔ golden/violet)
+  - start: "42:58"
+    shader: "gallifreyan.frag"
+    waveform_style: "circular"
+    transition: "radial"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.15, max: 0.75, audio_reactive: false}      # Ring zoom / breathing scale
+      param2: {min: 0.3, max: 0.95, audio_reactive: false}       # Glow & brass sheen intensity
+      param3: {min: 0.0, max: 0.35, audio_reactive: false}       # Palette (Gallifreyan gold/amber ↔ temporal cyan/gold)
+  - start: "44:13"
+    shader: "crack_in_time.frag"
+    waveform_style: "line"
+    transition: "dissolve"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.2, max: 0.85, audio_reactive: false}       # Rift opening width
+      param2: {min: 0.3, max: 0.95, audio_reactive: false}       # Energy flare & shaft intensity
+      param3: {min: 0.0, max: 0.25, audio_reactive: false}       # Rift palette (golden regeneration ↔ cyan/white)
+  # New track 10: Ctrl-Z - The Tunnel (Original Mix)
+  - start: "45:20.81"
+    shader: "mandelbox_flythrough.frag"
+    waveform_style: "circular"
+    transition: "swirl"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Fractal folding scale
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Camera offset along tunnel
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Neon glow palette shift
+  - start: "46:49"
+    shader: "fractal_tunnel.frag"
+    waveform_style: "mirrored_bars"
+    transition: "zoom_blur"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Twist intensity
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Radial spoke count (6–12)
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Color palette shift
+  # New track 11: Krafty Kuts & Tim Deluxe - Bass Phenomenon
+  - start: "48:17.07"
+    shader: "gyroid_tunnel.frag"
+    waveform_style: "spectrum"
+    transition: "zoom_blur"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Gyroid phase offset
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Lattice wall thickness
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift
+  - start: "49:37"
+    shader: "video_synth.frag"
+    waveform_style: "bars"
+    transition: "wipe_diagonal"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.2, max: 0.9, audio_reactive: false}        # Raster displacement amplitude
+      param2: {min: 0.25, max: 0.85, audio_reactive: false}      # Feedback trail persistence
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Video synth hue shift
+  - start: "50:57"
+    shader: "pulsing_checkerboard.frag"
+    waveform_style: "circular"
+    transition: "pixelate"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Rotation angle offset
+      param2: {min: 0.25, max: 0.65, audio_reactive: false}      # Checkerboard density / scale
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift (monochrome ↔ duotone neon)
+  # New track 12: Plump DJs - Rocket Soul
+  - start: "52:17.15"
+    shader: "hyperbolic_tile.frag"
+    waveform_style: "line"
+    transition: "wipe"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Hyperbolic ring density
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Breathing depth & rotation offset
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift
+  - start: "54:09"
+    shader: "kifs_crystal.frag"
+    waveform_style: "circular"
+    transition: "radial"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Fold angle
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Rotation offset
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift
+  # New track 13: Plump DJs - Electric Disco
+  - start: "56:00.95"
+    shader: "plasma_rings.frag"
+    waveform_style: "bars"
+    transition: "pixelate"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Ring spatial frequency
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Emitter orbit spread
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette phase offset
+  - start: "57:50"
+    shader: "crt_scanline_matrix.frag"
+    waveform_style: "mirrored_bars"
+    transition: "blinds"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Scanline / curvature intensity
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Chromatic aberration
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift
+  # New track 14: Osmosis - Jungle Freak (Persuaders Remix)
+  - start: "59:40.07"
+    shader: "radial_hud.frag"
+    waveform_style: "spectrum"
+    transition: "radial"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Outer bar count density
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Rotation speed
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Hue balance (cyan ↔ magenta)
+  - start: "01:01:43"
+    shader: "prism_rings.frag"
+    waveform_style: "spectrum"
+    transition: "wipe_diagonal"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Horizon tilt angle
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Ring density
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Rainbow spectrum phase offset
+  # New track 15: General Midi - The Westerner
+  - start: "01:03:46.61"
+    shader: "wireframe_terrain.frag"
+    waveform_style: "mirrored_bars"
+    transition: "noise_dissolve"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Terrain ridge height
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Camera offset along terrain
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Grid color balance (cyan ↔ magenta)
+  - start: "01:05:24"
+    shader: "oscilloscope.frag"
+    waveform_style: "line"
+    transition: "swirl"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Lissajous frequency ratio
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Trace glow / persistence
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Phosphor tint shift
+  # New track 16: Leftfield - Phat Planet
+  - start: "01:07:01.71"
+    shader: "ember_gate.frag"
+    waveform_style: "spectrum"
+    transition: "wipe_diagonal"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Portal ring radius
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Turbulence distortion
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Ember color mix (magenta ↔ amber)
+  - start: "01:08:56"
+    shader: "menger_sponge.frag"
+    waveform_style: "bars"
+    transition: "zoom_blur"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Camera offset along sponge
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Corridor twist amplitude
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift
+  # New track 17: Meat Katie - Next Life (Original Mix)
+  - start: "01:10:49.95"
+    shader: "liquid_chrome.frag"
+    waveform_style: "line"
+    transition: "blinds"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Domain warp swirl intensity
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Iridescent film frequency
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Spectrum phase shift
+  - start: "01:12:28"
+    shader: "flow_ribbons.frag"
+    waveform_style: "circular"
+    transition: "dissolve"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Flow curl frequency
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Trail persistence
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Ribbon palette shift
+  # New track 18: LFO vs Unknown - LFO (Breaks Mix)
+  - start: "01:14:06.09"
+    shader: "reaction_diffusion.frag"
+    waveform_style: "bars"
+    transition: "wipe_vertical"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Diffusion spread
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Advection swirl speed
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Organic color tint shift
+  - start: "01:15:35"
+    shader: "strange_attractor.frag"
+    waveform_style: "line"
+    transition: "noise_dissolve"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Attractor shape parameter
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Trail persistence
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Palette shift
+  - start: "01:17:03"
+    shader: "stained_glass.frag"
+    waveform_style: "spectrum"
+    transition: "radial"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Panel scale / spokes
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Sunlight position offset
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Glass palette shift
+  # New track 19: Patrick Prins - Le voie le soleil (Original Full)
+  - start: "01:18:31.47"
+    shader: "aurora_nebula.frag"
+    waveform_style: "mirrored_bars"
+    transition: "dissolve"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.10, max: 0.60, audio_reactive: false}      # Nebula warp intensity
+      param2: {min: 0.15, max: 0.65, audio_reactive: false}      # Aurora curtain spread
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Color balance (emerald ↔ violet)
+  - start: "01:20:00"
+    shader: "water_ripples.frag"
+    waveform_style: "circular"
+    transition: "dissolve"
+    transition_duration: 6.0
+    params:
+      param1: {min: 0.0, max: 1.0, audio_reactive: false}        # Ripple frequency
+      param2: {min: 0.0, max: 1.0, audio_reactive: false}        # Phase offset
+      param3: {min: 0.0, max: 1.0, audio_reactive: false}        # Water tint shift
+  - start: "01:21:30"
+    shader: "sunrise.frag"
+    waveform_style: "mirrored_bars"
+    transition: "dissolve"
+    transition_duration: 8.0
+    params:
+      param1: {min: 0.10, max: 0.85, audio_reactive: false}      # Sun elevation above horizon
+      param2: {min: 0.25, max: 0.75, audio_reactive: false}      # Cloud cover & god-ray intensity
+      param3: {min: 0.0, max: 0.55, audio_reactive: false}       # Sky warmth (golden dawn ↔ rose/violet)
+  # Slow fade to black from 01:23:40 to end of beats.flac (01:24:01.09).
+  - start: "01:23:40"
+    shader: "black.frag"
+    waveform_style: "none"
+    transition: "dissolve"
+    transition_duration: 21.08
+
+tracks:
+  - start: "00:00"
+    artist: "Ashtrax"
+    title: "Helsinki (Original Mix)"
+    art: "./ashtrax-helsinki.jpg"
+
+  - start: "08:50.51"
+    artist: "Golden Girls"
+    title: "Kinetic (Hybrid's Audiopyrotechnix Mix)"
+    art: "./goldengirls-kinetic.jpg"
+
+  - start: "13:23.65"
+    artist: "The Crystal Method"
+    title: "Keep Hope Alive"
+    art: "./crystalmethod-vegas.jpg"
+
+  - start: "17:04.52"
+    artist: "The Prodigy"
+    title: "Smack My Bitch Up"
+    art: "./prodigy-smackmybitchup.jpg"
+
+  - start: "21:00.40"
+    artist: "Way Out West"
+    title: "Domination (Mururoa Mix)"
+    art: "./wayoutwest-domination.jpg"
+
+  - start: "27:25.48"
+    artist: "Moby"
+    title: "Go (Trentemøller Remix)"
+    art: "./moby-go-remix.jpg"
+
+  - start: "31:33.87"
+    artist: "Aquasky vs Masterblaster"
+    title: "777"
+    art: "./aquasky-777.jpg"
+
+  - start: "37:12.44"
+    artist: "Plump DJs"
+    title: "System Addict"
+    art: "./plumpdjs-systemaddict.jpg"
+
+  - start: "40:42.03"
+    artist: "Orbital"
+    title: "Doctor?"
+    art: "./orbital-doctor.jpg"
+
+  - start: "45:36.81"
+    artist: "Ctrl-Z"
+    title: "The Tunnel (Original Mix)"
+    art: "./ctrlz-thetunnel.jpg"
+
+  - start: "48:25.07"
+    artist: "Krafty Kuts & Tim Deluxe"
+    title: "Bass Phenomenon"
+    art: "./kraftykuts-bassphenomenon.jpg"
+
+  - start: "52:25.15"
+    artist: "Plump DJs"
+    title: "Rocket Soul"
+    art: "./plumpdjs-rocketsoul.jpg"
+
+  - start: "56:08.95"
+    artist: "Plump DJs"
+    title: "Electric Disco"
+    art: "./plumpdjs-electricdisco.jpg"
+
+  - start: "59:48.07"
+    artist: "Osmosis"
+    title: "Jungle Freak (Persuaders Remix)"
+    art: "./osmosis-junglefreak.jpg"
+
+  - start: "01:03:54.61"
+    artist: "General Midi"
+    title: "The Westerner"
+    art: "./generalmidi-westerner.jpg"
+
+  - start: "01:07:09.71"
+    artist: "Leftfield"
+    title: "Phat Planet"
+    art: "./leftfield-phatplanet.jpg"
+
+  - start: "01:10:57.95"
+    artist: "Meat Katie"
+    title: "Next Life (Original Mix)"
+    art: "./meatkatie-nextlife.jpg"
+
+  - start: "01:14:14.09"
+    artist: "LFO vs Unknown"
+    title: "LFO (Breaks Mix)"
+    art: "./lfo-breaks.jpg"
+
+  - start: "01:18:39.47"
+    artist: "Patrick Prins"
+    title: "Le voie le soleil (Original Full)"
+    art: "./levoielesoleil.jpg"

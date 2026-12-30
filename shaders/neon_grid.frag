@@ -58,8 +58,8 @@ void main() {
         // Dark reflective floor with anti-aliased perspective grid.
         col = vec3(0.02, 0.01, 0.06);
         float z = 0.35 / (horizon - uv.y + 0.001);
-        float speed = 0.8 + 1.4 * uParam1;
-        vec2 gridUV = vec2(uv.x * z, z + uTime * speed + uBass * 0.25);
+        // Keep uTime multiplier constant so uParam1 drift never whip-scrolls at large uTime.
+        vec2 gridUV = vec2(uv.x * z, z + uTime * 1.4 + uParam1 * 0.8);
         vec2 fw = max(fwidth(gridUV), vec2(0.001));
         vec2 g = abs(fract(gridUV - 0.5) - 0.5) / fw;
         float line = 1.0 - min(min(g.x, g.y), 1.0);

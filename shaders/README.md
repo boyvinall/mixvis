@@ -80,6 +80,8 @@ Every track shader receives:
 | `gallifreyan.frag` | ![gallifreyan](previews/gallifreyan.jpg) | Explicit | Ring zoom / breathing scale | Glow & brass sheen intensity | Palette (Gallifreyan gold/amber ↔ temporal cyan/gold) |
 | `slit_scan_vortex.frag` | ![slit_scan_vortex](previews/slit_scan_vortex.jpg) | Explicit | Tunnel curvature / sway amplitude | Ribbon streak density & glow | Palette (1974 prism blue/magenta/cyan ↔ fiery golden/violet) |
 | `tardis.frag` | ![tardis](previews/tardis.jpg) | Explicit | Box scale / tumble angle offset | Vortex turbulence & glow intensity | Vortex palette (classic blue/violet ↔ golden/cyan) |
+| `black.frag` | ![black](previews/black.jpg) | Explicit | *(unused)* | *(unused)* | *(unused)* — solid black frame (fade-to-black target) |
+| `sunrise.frag` | ![sunrise](previews/sunrise.jpg) | Explicit | Sun elevation above horizon | Cloud cover & god-ray intensity | Sky warmth (golden dawn ↔ rose/violet sunrise) |
 
 > **Note:** Shaders marked `Explicit` are not part of the default `calm_shaders` or `energetic_shaders` automatic rotation pools and are used when referenced directly in `mix.yaml`.
 

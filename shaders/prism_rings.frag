@@ -113,8 +113,8 @@ void main() {
     vec2 rp = rot(tilt) * p;
 
     float ringFreq = mix(2.2, 3.8, uParam2);
-    float speed = mix(0.32, 0.78, uParam2);
-    float travel = uTime * speed + 0.12 * uBass;
+    // Keep uTime multiplier constant so uParam2 drift never causes rapid ring jitter at large uTime.
+    float travel = uTime * 0.52;
 
     float paletteShift = uParam3;
     vec3 col;

@@ -1,0 +1,28 @@
+# Demo clip for black.frag (Explicit)
+# Renders a solid black frame (useful for fade-to-black endings).
+
+mix:
+  audio: "../retro-breaks/beats.flac"
+  output: "./56_black.mp4"
+  width: 960
+  height: 540
+  fps: 30
+
+overlay:
+  waveform_style: "none"
+  position: "bottom"
+  track_duration: 0
+
+visuals:
+  change_interval: 0
+  transition_duration: 0.0
+  breakdown_detection: false
+  vignette: 0.0
+
+tracks:
+  - start: "00:00"
+    artist: "black.frag [Explicit]"
+    title: "Solid black frame (fade-to-black target)"
+    shader: "black.frag"
+    transition: "dissolve"
+    transition_duration: 0.0

@@ -162,3 +162,4 @@ There is no `-output` flag; output always goes to `mix.output` in the YAML confi
 - **Formatting & docs:** Standard `gofmt` style; concise doc comments on exported types, functions, and constants explaining units, ranges, and coordinate conventions.
 - **Testing:** Use standard library `testing` with table-driven subtests/cases (`cases := []struct{...}`). Use `t.Helper()` and `t.TempDir()` for temp YAML/shader/WAV files. Keep unit tests self-contained without relying on root media files (`beats.flac`, etc.).
 - **Transition convention:** A track's `transition_duration` always runs leading **up to** that track's `StartSec` while the previous track remains `Active`; overlapping windows clamp to the active track's start.
+- **Demo & preview convention:** All `demo/*.yaml` configs and shader preview images (`shaders/previews/*.jpg`) must be rendered with `overlay.waveform_style: "none"`.

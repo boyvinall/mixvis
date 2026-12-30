@@ -35,14 +35,14 @@ vec3 palette(float t, float shift) {
 
 // Volumetric raymarched kaleidoscopic crystal (classic folded space + crisp glowing edges).
 vec2 kifsField(vec3 p) {
-    float spin = mix(0.25, 0.85, uParam2);
+    // Keep uTime multipliers constant so uParam2 drift never whip-spins at large uTime.
     float angle = mix(0.35, 1.05, uParam1) + 0.14 * sin(uTime * 0.35);
     float orbit = 1e6;
 
     for (int i = 0; i < 4; i++) {
         p = abs(p) - vec3(0.55 + 0.04 * uBass, 0.42, 0.38 + 0.03 * uMid);
-        p.xy *= rot(angle + uTime * 0.11 * spin);
-        p.xz *= rot(angle * 0.75 - uTime * 0.09 * spin);
+        p.xy *= rot(angle + uTime * 0.06 + uParam2 * 0.45);
+        p.xz *= rot(angle * 0.75 - uTime * 0.05 - uParam2 * 0.35);
         orbit = min(orbit, length(p.xy));
     }
 

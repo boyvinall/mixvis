@@ -9,7 +9,7 @@ mix:
   fps: 30
 
 overlay:
-  waveform_style: "mirrored_bars"
+  waveform_style: "none"
   position: "bottom"
   track_duration: 0
 

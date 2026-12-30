@@ -52,8 +52,8 @@ void main() {
     vec3 base = mix(c, avg, mix(0.22, 0.55, uParam1));
     vec3 lap = c - avg;
     vec3 reacted = base + clamp(lap * 0.55, -0.05, 0.05);
-    // Steady fade toward dark canvas so old trails clear and new blooms always emerge.
-    reacted *= 0.968;
+    // Balanced persistence so blooms stay vivid without clipping flat white.
+    reacted *= 0.960;
 
     // Inject multiple wide-sweeping audio-reactive "chemical" ripples across the full frame.
     vec3 inject = vec3(0.0);
@@ -64,14 +64,19 @@ void main() {
             cos(uTime * (0.31 + 0.09 * fi) + fi * 2.094) * 0.62
         );
         float d = length(p - seedPos);
-        float drop = exp(-d * 6.5) * (0.08 + 0.22 * uBeat);
+        float drop = exp(-d * 6.5) * (0.085 + 0.16 * uBeat);
         inject += palette(uTime * 0.09 + fi * 0.22 + d * 0.35, uParam3) * drop;
     }
     float ringR = 0.32 + 0.62 * (0.5 + 0.5 * sin(uTime * 0.42)) + 0.18 * uBass;
-    float ring = exp(-abs(length(p) - ringR) * 18.0) * (0.06 + 0.14 * uHigh);
+    float ring = exp(-abs(length(p) - ringR) * 18.0) * (0.055 + 0.11 * uHigh);
     inject += palette(uTime * 0.07 + 0.35 + length(p) * 0.25, uParam3) * ring;
 
-    vec3 col = clamp(reacted + inject, 0.0, 1.0);
+    // Mild hue-preserving shoulder keeps midtones bright and rolls off peaks cleanly.
+    vec3 raw = max(reacted + inject, vec3(0.0));
+    float peak = max(raw.r, max(raw.g, raw.b));
+    vec3 col = raw * (min(peak, 0.96) / max(peak, 1e-4));
+    // Gentle lift so colors stay punchy against the dark canvas.
+    col = mix(col, col / (1.0 + col * 0.18) * 1.12, 0.55);
 
     // Gentle vignette keeps edges tidy and prevents runaway saturation.
     col *= clamp(1.12 - 0.10 * dot(p, p), 0.85, 1.0);
