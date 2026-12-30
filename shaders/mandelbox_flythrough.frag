@@ -35,9 +35,9 @@ vec3 palette(float t, float shift) {
 
 // Hollow box-folded Mandelbox corridor returning (dist, orbitTrap).
 vec2 mapScene(vec3 p) {
-    float speed = mix(0.6, 1.6, uParam2);
+    // Keep uTime multiplier constant so uParam2 drift never whip-pans at large uTime.
     vec3 z = p;
-    z.z += uTime * speed;
+    z.z += uTime * 0.95 + uParam2 * 0.6;
     z = mod(z + 2.0, 4.0) - 2.0;
 
     // Carve an open central tunnel so the camera always sees sweeping folded walls.

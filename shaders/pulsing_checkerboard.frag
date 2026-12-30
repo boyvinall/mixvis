@@ -33,9 +33,8 @@ void main() {
     p.x *= uResolution.x / max(uResolution.y, 1.0);
 
     float r = length(p);
-    // Smooth rotation with a subtle rhythmic swing.
-    float spin = mix(0.18, 0.75, uParam1);
-    vec2 rp = rot(uTime * spin + 0.12 * sin(uTime * 0.55)) * p;
+    // Keep uTime multiplier constant so uParam1 drift never whip-spins at large uTime.
+    vec2 rp = rot(uTime * 0.38 + uParam1 * 1.2 + 0.12 * sin(uTime * 0.55)) * p;
 
     // Pulsating zoom + radial wave breathing with bass and beat.
     float pulse = 1.0 + 0.18 * sin(uTime * 2.6 - r * 3.8) * (0.55 + 0.65 * uBass);

@@ -25,8 +25,10 @@ void main() {
     float zoom = 1.0 - 0.05 * uBass - 0.03 * uBeat;
     float rz = max(r * zoom, 0.001);
 
-    float depth = 0.42 / (rz + 0.045) + uTime * 1.15 + uBass * 0.25;
-    float twist = depth * (0.12 + 0.24 * uParam1 + 0.10 * sin(uTime * 0.35)) + uTime * 0.2 + uMid * 0.25;
+    float rDepth = 0.42 / (rz + 0.045);
+    float depth = rDepth + uTime * 1.15 + uBass * 0.25;
+    // Multiply uParam1 only by radial depth so large uTime never causes twist whip-panning.
+    float twist = rDepth * (0.18 + 0.32 * uParam1) + uTime * 0.55 + 0.22 * sin(uTime * 0.42) + uMid * 0.25;
     float angle = a + twist;
 
     // Sharp glowing rings and radial spokes.

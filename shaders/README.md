@@ -76,6 +76,12 @@ Every track shader receives:
 | `strange_attractor.frag` | ![strange_attractor](previews/strange_attractor.jpg) | Calm | Attractor harmonic warp | Trail persistence | Phase-space palette shift |
 | `hyperbolic_tile.frag` | ![hyperbolic_tile](previews/hyperbolic_tile.jpg) | Calm | Hyperbolic ring density | Rotation & breathing speed | Palette shift |
 | `rainbow_prism.frag` | ![rainbow_prism](previews/rainbow_prism.jpg) | Calm | Multi-axis rotation speed | Rainbow spectrum cycle speed | Shape morph (rounded cube ↔ faceted octahedron); uses `uImage` on a rotating 3D slab when `image:` is set |
+| `crack_in_time.frag` | ![crack_in_time](previews/crack_in_time.jpg) | Explicit | Rift opening width | Energy flare & shaft intensity | Rift palette (golden regeneration ↔ cyan/white temporal tear) |
+| `gallifreyan.frag` | ![gallifreyan](previews/gallifreyan.jpg) | Explicit | Ring zoom / breathing scale | Glow & brass sheen intensity | Palette (Gallifreyan gold/amber ↔ temporal cyan/gold) |
+| `slit_scan_vortex.frag` | ![slit_scan_vortex](previews/slit_scan_vortex.jpg) | Explicit | Tunnel curvature / sway amplitude | Ribbon streak density & glow | Palette (1974 prism blue/magenta/cyan ↔ fiery golden/violet) |
+| `tardis.frag` | ![tardis](previews/tardis.jpg) | Explicit | Box scale / tumble angle offset | Vortex turbulence & glow intensity | Vortex palette (classic blue/violet ↔ golden/cyan) |
+
+> **Note:** Shaders marked `Explicit` are not part of the default `calm_shaders` or `energetic_shaders` automatic rotation pools and are used when referenced directly in `mix.yaml`.
 
 ## Transitions (`dissolve.frag`)
 

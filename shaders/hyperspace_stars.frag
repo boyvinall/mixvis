@@ -45,9 +45,9 @@ void main() {
     float cb = cos(bank), sb = sin(bank);
     p = mat2(cb, -sb, sb, cb) * p;
 
-    float speed = mix(0.28, 0.92, uParam1);
+    float baseSpeed = 0.42;
     // uParam2 == 0 gives crisp travelling pinpoint stars; higher values stretch radial trails.
-    float trailAmt = clamp(uParam2, 0.0, 1.0) * (0.38 + 0.24 * uBeat);
+    float trailAmt = clamp(uParam2, 0.0, 1.0) * (0.38 + 0.22 * uBeat);
 
     vec3 col = vec3(0.008, 0.010, 0.024);
 
@@ -67,8 +67,10 @@ void main() {
         vec2 starXY = vec2(cos(ang), sin(ang)) * spread;
 
         // Loop depth z smoothly from far (1.0) to past the camera (0.04).
+        // Keep speed constant with respect to uTime so uParam1 drift never causes
+        // huge velocity spikes / jitter at large timestamps.
         float phase = hash11(fi * 91.7);
-        float zNow = 1.0 - fract(phase + uTime * speed * (0.35 + 0.35 * hash11(fi * 13.7)) + 0.04 * uBass);
+        float zNow = 1.0 - fract(phase + uTime * baseSpeed * (0.35 + 0.35 * hash11(fi * 13.7)) + uParam1 * 0.12);
         zNow = max(zNow, 0.045);
 
         vec2 pHead = starXY / zNow;
@@ -79,8 +81,8 @@ void main() {
 
         // Fade smoothly as stars emerge in the distance and brighten as they approach.
         float fade = smoothstep(1.0, 0.72, zNow) * smoothstep(0.045, 0.14, zNow);
-        float brightness = (0.45 + 0.75 * hash11(fi * 53.1)) * fade;
-        float size = mix(0.005, 0.020, 1.0 - zNow) * (0.85 + 0.35 * uBeat);
+        float brightness = (0.45 + 0.75 * hash11(fi * 53.1)) * fade * (0.85 + 0.25 * uBass);
+        float size = mix(0.005, 0.020, 1.0 - zNow) * (0.85 + 0.30 * uBeat + 0.20 * uParam1);
 
         // Star color temperature.
         float huePick = hash11(fi * 29.4);

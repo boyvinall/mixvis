@@ -71,7 +71,8 @@ float glyph(vec2 uv, float seed) {
 }
 
 void main() {
-    float cols = mix(24.0, 48.0, uParam1);
+    // Keep grid column count fixed so uParam1 drift never rescales/jitters glyphs.
+    float cols = 38.0;
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 gridSize = vec2(cols, cols / aspect);
 
@@ -80,14 +81,17 @@ void main() {
     vec2 f = fract(gv);
 
     float colSeed = hash21(vec2(id.x, 1.7));
-    float speed = mix(3.5, 9.5, uParam2) * (0.55 + colSeed * 0.95);
-    float dropPos = mod(id.y + uTime * speed + colSeed * 40.0 + 0.55 * uBass, gridSize.y + 8.0);
-    float trailLen = 8.0 + colSeed * 12.0 + 4.0 * uMid;
+    // Smoothly control visible column density with uParam1 without sliding the grid.
+    float colDensity = smoothstep(0.0, 0.25, mix(0.35, 1.15, uParam1) - colSeed);
+    // Keep fall speed constant w.r.t. uTime so uParam2 drift never causes jitter at large uTime.
+    float speed = 5.5 * (0.55 + colSeed * 0.95);
+    float dropPos = mod(id.y + uTime * speed + colSeed * 40.0, gridSize.y + 8.0);
+    float trailLen = mix(6.0, 18.0, uParam2) + colSeed * 10.0 + 3.0 * uMid;
     float trail = clamp(1.0 - dropPos / trailLen, 0.0, 1.0);
-    trail = pow(trail, 1.8);
+    trail = pow(trail, 1.8) * colDensity;
 
-    float head = smoothstep(1.2, 0.0, dropPos);
-    float flickerSeed = hash21(id + floor(uTime * 6.0 + colSeed * 10.0));
+    float head = smoothstep(1.2, 0.0, dropPos) * colDensity;
+    float flickerSeed = hash21(id + floor(uTime * 5.0 + colSeed * 10.0));
     float ch = glyph(f, flickerSeed);
 
     vec3 greenCol = vec3(0.08, 0.95, 0.36);
@@ -96,8 +100,8 @@ void main() {
     vec3 baseTint = mix(greenCol, mix(cyberCol, magCol, max(0.0, uParam3 * 2.0 - 1.0)), min(1.0, uParam3 * 2.0));
 
     vec3 col = vec3(0.01, 0.02, 0.015);
-    col += baseTint * ch * trail * (0.85 + 0.45 * uMid);
-    col += mix(baseTint, vec3(0.95, 1.0, 0.98), 0.78) * ch * head * (1.2 + 0.6 * uBeat);
+    col += baseTint * ch * trail * (0.85 + 0.40 * uMid + 0.30 * uBass);
+    col += mix(baseTint, vec3(0.95, 1.0, 0.98), 0.78) * ch * head * (1.2 + 0.55 * uBeat);
 
     // Subtle vertical phosphor glow behind bright rain heads.
     col += baseTint * head * 0.18 * (0.6 + 0.6 * uHigh);
