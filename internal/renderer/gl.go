@@ -44,6 +44,8 @@ type Renderer struct {
 	fboB       fbo
 	fboOut     fbo
 	fboPrev    fbo
+	fboPrevB   fbo
+	prevBOwner string
 	dissolve   dissolveProgram
 	programs   map[string]trackProgram
 	images     map[string]uint32
@@ -139,11 +141,12 @@ func NewWithOptions(width, height int, opts Options, tracks []config.Track) (*Re
 		r.Close()
 		return nil, fmt.Errorf("create fboPrev: %w", err)
 	}
-	// Clear feedback buffer so frame 0 starts deterministically black.
-	gl.BindFramebuffer(gl.FRAMEBUFFER, r.fboPrev.id)
-	gl.ClearColor(0, 0, 0, 1)
-	gl.Clear(gl.COLOR_BUFFER_BIT)
-	gl.BindFramebuffer(gl.FRAMEBUFFER, 0)
+	if r.fboPrevB, err = createFBO(width, height); err != nil {
+		r.Close()
+		return nil, fmt.Errorf("create fboPrevB: %w", err)
+	}
+	r.clearFBO(r.fboPrev.id)
+	r.clearFBO(r.fboPrevB.id)
 
 	dissolveProg, err := newDissolveProgram(dissolvePath)
 	if err != nil {
@@ -208,89 +211,9 @@ func (r *Renderer) RenderFrame(state timeline.State, timeSec float64, af audio.F
 		return fmt.Errorf("dstRGBA buffer too small: got %d, want >= %d", len(dstRGBA), needed)
 	}
 
-	activeProg, ok := r.programs[state.Active.Shader]
-	if !ok {
-		return fmt.Errorf("shader program not loaded for %q", state.Active.Shader)
+	if err := r.renderToOut(state, timeSec, af); err != nil {
+		return err
 	}
-
-	p1, p2, p3 := evolvingParamsWithConfig(timeSec, state.Active.StartSec, state.Active.Params, af)
-	u := Uniforms{
-		Resolution: [2]float32{float32(r.width), float32(r.height)},
-		Time:       float32(timeSec),
-		Bass:       float32(af.Bass),
-		Mid:        float32(af.Mid),
-		High:       float32(af.High),
-		Beat:       float32(af.Beat),
-		Param1:     p1,
-		Param2:     p2,
-		Param3:     p3,
-	}
-
-	gl.Viewport(0, 0, int32(r.width), int32(r.height))
-	gl.BindVertexArray(r.quadVAO)
-
-	// Pass 1: Render active track shader into FBO A.
-	r.renderShaderPass(r.fboA.id, activeProg, u, state.Active.Image)
-
-	// Pass 2: Render incoming track shader into FBO B only during transition windows.
-	var (
-		texB     = r.fboA.tex
-		progress float32
-		mode     int32
-	)
-	feedbackSrc := r.fboA.id
-	needFeedback := activeProg.uPrevFrame >= 0
-	if state.InTransition && state.Next != nil {
-		nextProg, ok := r.programs[state.Next.Shader]
-		if !ok {
-			return fmt.Errorf("shader program not loaded for %q", state.Next.Shader)
-		}
-		nu := u
-		nu.Param1, nu.Param2, nu.Param3 = evolvingParamsWithConfig(timeSec, state.Next.StartSec, state.Next.Params, af)
-		r.renderShaderPass(r.fboB.id, nextProg, nu, state.Next.Image)
-		texB = r.fboB.tex
-		progress = float32(state.TransitionProgress)
-		mode = transitionMode(state.TransitionMode)
-		if nextProg.uPrevFrame >= 0 {
-			needFeedback = true
-			if progress >= 0.5 {
-				feedbackSrc = r.fboB.id
-			}
-		}
-	}
-
-	// Update feedback buffer (un-flipped bottom-left origin) for shaders sampling uPrevFrame.
-	if needFeedback {
-		r.copyFBO(feedbackSrc, r.fboPrev.id)
-	}
-
-	// Pass 3: Composite FBO A/B + Y-flip into FBO Out via dissolve.frag.
-	gl.BindFramebuffer(gl.FRAMEBUFFER, r.fboOut.id)
-	gl.UseProgram(r.dissolve.id)
-
-	gl.ActiveTexture(gl.TEXTURE0)
-	gl.BindTexture(gl.TEXTURE_2D, r.fboA.tex)
-	if r.dissolve.uTexA >= 0 {
-		gl.Uniform1i(r.dissolve.uTexA, 0)
-	}
-
-	gl.ActiveTexture(gl.TEXTURE1)
-	gl.BindTexture(gl.TEXTURE_2D, texB)
-	if r.dissolve.uTexB >= 0 {
-		gl.Uniform1i(r.dissolve.uTexB, 1)
-	}
-
-	if r.dissolve.uProgress >= 0 {
-		gl.Uniform1f(r.dissolve.uProgress, progress)
-	}
-	if r.dissolve.uMode >= 0 {
-		gl.Uniform1i(r.dissolve.uMode, mode)
-	}
-	if r.dissolve.uVignette >= 0 {
-		gl.Uniform1f(r.dissolve.uVignette, evolvingVignette(r.vignette, timeSec))
-	}
-
-	gl.DrawArrays(gl.TRIANGLES, 0, 6)
 
 	// Read back top-left-oriented RGBA frame into caller's pooled buffer.
 	gl.ReadPixels(0, 0, int32(r.width), int32(r.height), gl.RGBA, gl.UNSIGNED_BYTE, gl.Ptr(dstRGBA))
@@ -391,6 +314,7 @@ func (r *Renderer) renderToOut(state timeline.State, timeSec float64, af audio.F
 	u := Uniforms{
 		Resolution: [2]float32{float32(r.width), float32(r.height)},
 		Time:       float32(timeSec),
+		SegTime:    float32(timeSec - state.Active.StartSec),
 		Bass:       float32(af.Bass),
 		Mid:        float32(af.Mid),
 		High:       float32(af.High),
@@ -403,8 +327,17 @@ func (r *Renderer) renderToOut(state timeline.State, timeSec float64, af audio.F
 	gl.Viewport(0, 0, int32(r.width), int32(r.height))
 	gl.BindVertexArray(r.quadVAO)
 
+	// When a transition has just finished, the incoming shader's feedback state becomes the active one.
+	if r.prevBOwner != "" && r.prevBOwner == state.Active.Shader {
+		r.fboPrev, r.fboPrevB = r.fboPrevB, r.fboPrev
+		r.prevBOwner = ""
+	}
+	if !state.InTransition || state.Next == nil || state.Next.Shader != r.prevBOwner {
+		r.prevBOwner = ""
+	}
+
 	// Pass 1: Render active track shader into FBO A.
-	r.renderShaderPass(r.fboA.id, activeProg, u, state.Active.Image)
+	r.renderShaderPass(r.fboA.id, activeProg, u, state.Active.Image, r.fboPrev.tex)
 
 	// Pass 2: Render incoming track shader into FBO B only during transition windows.
 	var (
@@ -412,30 +345,30 @@ func (r *Renderer) renderToOut(state timeline.State, timeSec float64, af audio.F
 		progress float32
 		mode     int32
 	)
-	feedbackSrc := r.fboA.id
-	needFeedback := activeProg.uPrevFrame >= 0
 	if state.InTransition && state.Next != nil {
 		nextProg, ok := r.programs[state.Next.Shader]
 		if !ok {
 			return fmt.Errorf("shader program not loaded for %q", state.Next.Shader)
 		}
 		nu := u
+		nu.SegTime = float32(timeSec - state.Next.StartSec)
 		nu.Param1, nu.Param2, nu.Param3 = evolvingParamsWithConfig(timeSec, state.Next.StartSec, state.Next.Params, af)
-		r.renderShaderPass(r.fboB.id, nextProg, nu, state.Next.Image)
+		if r.prevBOwner != state.Next.Shader {
+			r.clearFBO(r.fboPrevB.id)
+			r.prevBOwner = state.Next.Shader
+		}
+		r.renderShaderPass(r.fboB.id, nextProg, nu, state.Next.Image, r.fboPrevB.tex)
 		texB = r.fboB.tex
 		progress = float32(state.TransitionProgress)
 		mode = transitionMode(state.TransitionMode)
 		if nextProg.uPrevFrame >= 0 {
-			needFeedback = true
-			if progress >= 0.5 {
-				feedbackSrc = r.fboB.id
-			}
+			r.copyFBO(r.fboB.id, r.fboPrevB.id)
 		}
 	}
 
-	// Update feedback buffer (un-flipped bottom-left origin) for shaders sampling uPrevFrame.
-	if needFeedback {
-		r.copyFBO(feedbackSrc, r.fboPrev.id)
+	// Each shader's feedback buffer (un-flipped bottom-left origin) is fed only from its own output.
+	if activeProg.uPrevFrame >= 0 {
+		r.copyFBO(r.fboA.id, r.fboPrev.id)
 	}
 
 	// Pass 3: Composite FBO A/B + Y-flip into FBO Out via dissolve.frag.
@@ -472,12 +405,12 @@ func unsafeSlice(ptr unsafe.Pointer, n int) []byte {
 	return unsafe.Slice((*byte)(ptr), n)
 }
 
-func (r *Renderer) renderShaderPass(targetFBO uint32, prog trackProgram, u Uniforms, imagePath string) {
+func (r *Renderer) renderShaderPass(targetFBO uint32, prog trackProgram, u Uniforms, imagePath string, prevTex uint32) {
 	gl.BindFramebuffer(gl.FRAMEBUFFER, targetFBO)
 	gl.UseProgram(prog.id)
 	if prog.uPrevFrame >= 0 {
 		gl.ActiveTexture(gl.TEXTURE2)
-		gl.BindTexture(gl.TEXTURE_2D, r.fboPrev.tex)
+		gl.BindTexture(gl.TEXTURE_2D, prevTex)
 	}
 	hasImage := float32(0.0)
 	tex := r.emptyTex
@@ -496,6 +429,13 @@ func (r *Renderer) renderShaderPass(targetFBO uint32, prog trackProgram, u Unifo
 	}
 	prog.applyUniforms(u)
 	gl.DrawArrays(gl.TRIANGLES, 0, 6)
+}
+
+func (r *Renderer) clearFBO(id uint32) {
+	gl.BindFramebuffer(gl.FRAMEBUFFER, id)
+	gl.ClearColor(0, 0, 0, 1)
+	gl.Clear(gl.COLOR_BUFFER_BIT)
+	gl.BindFramebuffer(gl.FRAMEBUFFER, 0)
 }
 
 func (r *Renderer) copyFBO(srcID, dstID uint32) {
@@ -601,6 +541,16 @@ func (r *Renderer) RightPressed() bool {
 	return !r.closed && r.window != nil && r.window.GetKey(glfw.KeyRight) == glfw.Press
 }
 
+// JPressed reports whether the J key is currently held down in the preview window.
+func (r *Renderer) JPressed() bool {
+	return !r.closed && r.window != nil && r.window.GetKey(glfw.KeyJ) == glfw.Press
+}
+
+// KPressed reports whether the K key is currently held down in the preview window.
+func (r *Renderer) KPressed() bool {
+	return !r.closed && r.window != nil && r.window.GetKey(glfw.KeyK) == glfw.Press
+}
+
 // PollEvents processes pending GLFW window events.
 func (r *Renderer) PollEvents() {
 	if !r.closed && r.window != nil {
@@ -656,6 +606,7 @@ func (r *Renderer) Close() {
 	deleteFBO(&r.fboB)
 	deleteFBO(&r.fboOut)
 	deleteFBO(&r.fboPrev)
+	deleteFBO(&r.fboPrevB)
 
 	if r.quadVBO != 0 {
 		gl.DeleteBuffers(1, &r.quadVBO)
@@ -751,7 +702,7 @@ func loadImageTexture(path string) (uint32, error) {
 	if err != nil {
 		return 0, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 
 	src, _, err := image.Decode(f)
 	if err != nil {

@@ -13,7 +13,7 @@ const (
 	waveAttack     = 0.55
 	waveDecay      = 0.82
 	peakDecay      = 0.94
-	scrollBarCount = 90  // ~1.5s per side at 60 fps, mirrored left/right from center
+	scrollBarCount = 90 // ~1.5s per side at 60 fps, mirrored left/right from center
 )
 
 type scrollSample struct {

@@ -10,6 +10,7 @@ Every track shader receives:
 | --- | --- | --- |
 | `uResolution` | `vec2` | Output frame size in pixels |
 | `uTime` | `float` | Render timestamp in seconds |
+| `uSegTime` | `float` | Seconds since the segment became fully active (`StartSec`); negative while it is still transitioning in |
 | `uBass` | `float` | Smoothed 20–250 Hz energy (`0..1`) |
 | `uMid` | `float` | Smoothed 250–2000 Hz energy (`0..1`) |
 | `uHigh` | `float` | Smoothed 2000–16000 Hz energy (`0..1`) |
@@ -81,7 +82,7 @@ Every track shader receives:
 | `slit_scan_vortex.frag` | ![slit_scan_vortex](previews/slit_scan_vortex.jpg) | Explicit | Tunnel curvature / sway amplitude | Ribbon streak density & glow | Palette (1974 prism blue/magenta/cyan ↔ fiery golden/violet) |
 | `tardis.frag` | ![tardis](previews/tardis.jpg) | Explicit | Box scale / tumble angle offset | Vortex turbulence & glow intensity | Vortex palette (classic blue/violet ↔ golden/cyan) |
 | `black.frag` | ![black](previews/black.jpg) | Explicit | *(unused)* | *(unused)* | *(unused)* — solid black frame (fade-to-black target) |
-| `sunrise.frag` | ![sunrise](previews/sunrise.jpg) | Explicit | Sun elevation above horizon | Cloud cover & god-ray intensity | Sky warmth (golden dawn ↔ rose/violet sunrise) |
+| `sunrise.frag` | ![sunrise](previews/sunrise.jpg) | Explicit | *(unused)* — sun starts mid-screen and sets over 2m30s | Cloud cover & god-ray intensity | Sky warmth (golden dawn ↔ rose/violet sunrise) |
 
 > **Note:** Shaders marked `Explicit` are not part of the default `calm_shaders` or `energetic_shaders` automatic rotation pools and are used when referenced directly in `mix.yaml`.
 

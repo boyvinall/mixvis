@@ -39,37 +39,38 @@ void main() {
     float breath = 1.0 - 0.05 * sin(uTime * 0.7) - 0.04 * uBass;
     float rb = r * breath;
 
-    // Gothic radial rose-window tracery with alternating counter-rotating rings.
+    // Gothic rose-window tracery: pane count grows with radius so panes keep a natural proportion.
     float spokes = floor(mix(8.0, 16.0, uParam1) + 0.5);
     float rings  = mix(3.0, 7.0, uParam1);
     float ringId = floor(rb * rings);
-    float ringDir = mod(ringId, 2.0) < 0.5 ? 1.0 : -1.0;
-    float ringSpeed = 0.14 + 0.04 * mod(ringId, 3.0);
+    float ringF  = fract(rb * rings);
+    float nSeg   = spokes * (1.0 + floor(ringId * 0.5));
 
-    float baseAng = atan(p.y, p.x) + uTime * ringSpeed * ringDir;
-    float angNorm = (baseAng + 3.14159265) / TAU * spokes;
+    // Each ring drifts slowly with its own direction and a gently rocking sway, like a hand-turned wheel.
+    float ringDir = mod(ringId, 2.0) < 0.5 ? 1.0 : -1.0;
+    float drift = ringDir * uTime * (0.035 + 0.012 * mod(ringId, 3.0));
+    float sway  = 0.16 * sin(uTime * 0.13 + ringId * 1.9) + 0.07 * sin(uTime * 0.29 + ringId * 0.7);
+    float baseAng = atan(p.y, p.x) + drift + sway;
+    float angNorm = (baseAng + 3.14159265) / TAU * nSeg;
     float angId = floor(angNorm);
     float angF = fract(angNorm);
 
-    // Arched Gothic petal panes per ring.
-    float ringPos = rb * rings + 0.22 * sin(angF * 3.14159265);
-    float ringIdCurved = floor(ringPos);
-    float ringF = fract(ringPos);
-
-    float edgeA = min(angF, 1.0 - angF) * max(rb * 2.2, 0.35);
+    // Lead width stays constant in screen space: angular edge distance is scaled by arc length per pane.
+    float arcLen = TAU * max(rb, 0.05) / nSeg * rings;
+    float edgeA = min(angF, 1.0 - angF) * arcLen;
     float edgeR = min(ringF, 1.0 - ringF);
     float edge = min(edgeA, edgeR);
-    float leadLine = smoothstep(0.042, 0.090, edge);
+    float leadLine = smoothstep(0.030, 0.075, edge);
 
-    // Center medallion ring.
+    // Centre medallion: plain jewel inside, a single lead ring around it.
     float medallion = smoothstep(0.16, 0.185, rb);
-    leadLine *= smoothstep(0.014, 0.032, abs(rb - 0.17));
+    leadLine = mix(1.0, leadLine, medallion) * smoothstep(0.014, 0.032, abs(rb - 0.17));
 
-    float rnd = hash21(vec2(mod(angId, spokes), ringIdCurved));
-    float rnd2 = hash21(vec2(mod(angId, spokes) + 7.3, ringIdCurved + 13.1));
+    float rnd = hash21(vec2(mod(angId, nSeg), ringId));
+    float rnd2 = hash21(vec2(mod(angId, nSeg) + 7.3, ringId + 13.1));
 
     // Rolling radial beat-lit wave activating concentric stained-glass panes.
-    float wave = 0.5 + 0.5 * sin(ringIdCurved * 1.1 - uTime * 2.8 + rnd * 2.2);
+    float wave = 0.5 + 0.5 * sin(ringId * 1.1 - uTime * 2.8 + rnd * 2.2);
     float panePulse = (0.55 + 0.65 * wave * (0.45 + 0.85 * uBeat));
 
     vec3 glassCol = glassPalette(rnd * 1.15 + rnd2 * 0.25 + uTime * 0.045, uParam3);
@@ -84,6 +85,10 @@ void main() {
     // Faceted jewel bevel + internal diamond sparkle shimmer.
     float bevel = 0.68 + 0.36 * smoothstep(0.06, 0.36, edge);
     float facet = 0.84 + 0.18 * cos((angF - 0.5) * 6.283) * cos((ringF - 0.5) * 6.283);
+    // Hand-made glass: each pane has an uneven tint gradient and faint streaking.
+    float mottle = 0.90 + 0.18 * sin(angF * 2.6 + rnd * 6.28) * sin(ringF * 3.1 + rnd2 * 6.28)
+                 + 0.05 * sin((angF + ringF) * 9.0 + rnd2 * 40.0);
+    facet *= mottle;
     float sparkle = pow(0.5 + 0.5 * sin(rnd * 30.0 + uTime * 3.2), 10.0) * (0.35 + 0.85 * uHigh);
     vec3 col = glassCol * sunLight * bevel * facet * panePulse * (0.78 + 0.24 * uMid);
     col += mix(glassCol, vec3(1.0, 0.98, 0.90), 0.65) * sparkle * 0.55;

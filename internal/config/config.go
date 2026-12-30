@@ -292,6 +292,7 @@ type VisualsConfig struct {
 	Params             *ShaderParams `yaml:"params"`              // Optional global defaults for uParam1..3
 	Image              string        `yaml:"image"`               // Optional default image path bound to uImage
 }
+
 // Track describes a single track segment, its visual shader, and incoming transition.
 type Track struct {
 	Start              string        `yaml:"start"` // "MM:SS" or "HH:MM:SS"
@@ -520,6 +521,32 @@ func validate(cfg *Config) error {
 	for i := 1; i < len(cfg.Timeline); i++ {
 		if cfg.Timeline[i].StartSec < cfg.Timeline[i-1].StartSec {
 			return fmt.Errorf("timeline entries must be ordered by start time (entry %d starts before entry %d)", i, i-1)
+		}
+	}
+	return validateShaderCoverage(cfg)
+}
+
+// validateShaderCoverage ensures every render has a shader: either a timeline cue sets one, or every track does.
+func validateShaderCoverage(cfg *Config) error {
+	prevDone := -1.0
+	hasCueShader := false
+	for i, ev := range cfg.Timeline {
+		if ev.Shader == "" {
+			continue
+		}
+		hasCueShader = true
+		done := ev.StartSec + ev.TransitionDuration
+		if done <= prevDone {
+			return fmt.Errorf("timeline[%d]: start + transition_duration (%gs) must be after the previous shader cue completes (%gs)", i, done, prevDone)
+		}
+		prevDone = done
+	}
+	if hasCueShader {
+		return nil
+	}
+	for i, tr := range cfg.Tracks {
+		if tr.Shader == "" {
+			return fmt.Errorf("track %d (%q): shader is required when no timeline cue sets one", i, tr.Title)
 		}
 	}
 	return nil

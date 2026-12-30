@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -300,7 +301,7 @@ func analyzeWithStatus(audioPath string, fps int) ([]audio.FrameData, error) {
 	if hit {
 		fmt.Fprintf(os.Stderr, "[mixvis] Loaded cached audio analysis (%d frames in %s)\n", len(audioFrames), elapsed)
 	} else {
-		fmt.Fprintf(os.Stderr, "[mixvis] Analyzed audio (%d frames in %s, cached)\n", len(audioFrames), elapsed)
+		fmt.Fprintf(os.Stderr, "[mixvis] Analyzed audio (%d frames in %s)\n", len(audioFrames), elapsed)
 	}
 	return audioFrames, nil
 }
@@ -325,6 +326,9 @@ func run(cfg *config.Config, startSec, duration float64, encOpts encoder.Options
 	visualTracks := timeline.BuildVisualTimeline(cfg, audioFrames)
 
 	firstFrame, totalFrames := frameRange(len(audioFrames), cfg.Mix.FPS, startSec, duration)
+	if totalFrames <= 0 {
+		return fmt.Errorf("no frames to render in requested range")
+	}
 	audioFrames = audioFrames[firstFrame : firstFrame+totalFrames]
 	frameBytes := cfg.Mix.Width * cfg.Mix.Height * 4
 
@@ -364,8 +368,9 @@ func run(cfg *config.Config, startSec, duration float64, encOpts encoder.Options
 	encodeCh := make(chan FrameJob, 4)
 
 	var (
-		wg        sync.WaitGroup
-		encodeErr error
+		wg           sync.WaitGroup
+		encodeErr    error
+		encodeFailed atomic.Bool
 	)
 
 	// Stage 3: Encoder goroutine.
@@ -376,6 +381,7 @@ func run(cfg *config.Config, startSec, duration float64, encOpts encoder.Options
 			if encodeErr == nil {
 				if err := enc.WriteFrame(*job.Pixels); err != nil {
 					encodeErr = fmt.Errorf("ffmpeg write at frame %d: %w", job.Index, err)
+					encodeFailed.Store(true)
 				}
 			}
 			pool.Put(job.Pixels)
@@ -413,7 +419,7 @@ func run(cfg *config.Config, startSec, duration float64, encOpts encoder.Options
 		pending   *FrameJob
 	)
 	trackDuration := *cfg.Overlay.TrackDuration
-	for i := 0; i < totalFrames; i++ {
+	for i := 0; i < totalFrames && !encodeFailed.Load(); i++ {
 		t := float64(firstFrame+i) / float64(cfg.Mix.FPS)
 		af := audioFrames[i]
 		overlayState := timeline.Resolve(cfg.Tracks, t, trackDuration)
@@ -483,7 +489,7 @@ func run(cfg *config.Config, startSec, duration float64, encOpts encoder.Options
 		}
 	}
 
-	if usePBO && renderErr == nil && pending != nil {
+	if usePBO && renderErr == nil && !encodeFailed.Load() && pending != nil {
 		pixels := pool.Get().(*[]byte)
 		hasFrame, err := glRenderer.FlushPBO(*pixels)
 		if err != nil {
@@ -515,6 +521,32 @@ func run(cfg *config.Config, startSec, duration float64, encOpts encoder.Options
 }
 
 // parseResolution parses a "WxH" resolution string (e.g. "320x240" or "1920X1080").
+// transitionSeekLead is how many seconds before a transition begins the J/K preview keys land.
+const transitionSeekLead = 2.0
+
+// adjacentTransitionLead returns the time transitionSeekLead seconds before the next (forward) or
+// previous transition begins, relative to t. A transition begins at StartSec - TransitionDuration;
+// the first entry has no transition. For backward seeks with no earlier transition it returns 0.
+func adjacentTransitionLead(tracks []config.Track, t float64, forward bool) (float64, bool) {
+	const eps = 0.5
+	best, found := 0.0, false
+	for i := 1; i < len(tracks); i++ {
+		begin := tracks[i].StartSec - tracks[i].TransitionDuration
+		target := math.Max(begin-transitionSeekLead, 0)
+		if forward {
+			if target > t+eps && (!found || target < best) {
+				best, found = target, true
+			}
+		} else if target < t-eps && (!found || target > best) {
+			best, found = target, true
+		}
+	}
+	if !forward && !found {
+		return 0, true
+	}
+	return best, found
+}
+
 func parseResolution(s string) (width, height int, err error) {
 	parts := strings.Split(strings.ToLower(strings.TrimSpace(s)), "x")
 	if len(parts) != 2 {
@@ -608,7 +640,7 @@ func runPreview(cfg *config.Config, startSec, duration float64) error {
 	trackDuration := *cfg.Overlay.TrackDuration
 	fps := float64(cfg.Mix.FPS)
 
-	fmt.Fprintf(os.Stderr, "[mixvis] Preview window open (%dx%d @ %d fps) — Space: pause/resume, Left/Right: -/+10s, Esc/Q: quit\n",
+	fmt.Fprintf(os.Stderr, "[mixvis] Preview window open (%dx%d @ %d fps) — Space: pause/resume, Left/Right: -/+10s, J/K: next/previous transition (-2s), Esc/Q: quit\n",
 		cfg.Mix.Width, cfg.Mix.Height, cfg.Mix.FPS)
 
 	audioCmd := startPreviewAudio(cfg.Mix.Audio, startSec, duration)
@@ -618,6 +650,8 @@ func runPreview(cfg *config.Config, startSec, duration float64) error {
 	spaceWasDown := false
 	leftWasDown := false
 	rightWasDown := false
+	jWasDown := false
+	kWasDown := false
 	lastTitle := time.Time{}
 	endSec := float64(firstFrame+totalFrames) / fps
 	lastT := float64(firstFrame) / fps
@@ -626,7 +660,11 @@ func runPreview(cfg *config.Config, startSec, duration float64) error {
 	pauseStart := time.Time{}
 	idx := 0
 
-	seekBy := func(deltaSec float64) {
+	var seekBy func(deltaSec float64)
+	seekTo := func(absSec float64) {
+		seekBy(absSec - float64(firstFrame+idx)/fps)
+	}
+	seekBy = func(deltaSec float64) {
 		newIdx := idx + int(math.Round(deltaSec*fps))
 		if newIdx < 0 {
 			newIdx = 0
@@ -701,6 +739,22 @@ func runPreview(cfg *config.Config, startSec, duration float64) error {
 			seekBy(10)
 		}
 		rightWasDown = rightDown
+
+		jDown := glRenderer.JPressed()
+		if jDown && !jWasDown {
+			if target, ok := adjacentTransitionLead(visualTracks, float64(firstFrame+idx)/fps, true); ok {
+				seekTo(target)
+			}
+		}
+		jWasDown = jDown
+
+		kDown := glRenderer.KPressed()
+		if kDown && !kWasDown {
+			if target, ok := adjacentTransitionLead(visualTracks, float64(firstFrame+idx)/fps, false); ok {
+				seekTo(target)
+			}
+		}
+		kWasDown = kDown
 
 		if paused {
 			glRenderer.PollEvents()

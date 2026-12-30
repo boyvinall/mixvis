@@ -33,21 +33,31 @@ void main() {
     p.x *= uResolution.x / max(uResolution.y, 1.0);
 
     float r = length(p);
-    // Keep uTime multiplier constant so uParam1 drift never whip-spins at large uTime.
-    vec2 rp = rot(uTime * 0.38 + uParam1 * 1.2 + 0.12 * sin(uTime * 0.55)) * p;
+    vec2 dir = p / max(r, 0.0001);
 
-    // Pulsating zoom + radial wave breathing with bass and beat.
-    float pulse = 1.0 + 0.18 * sin(uTime * 2.6 - r * 3.8) * (0.55 + 0.65 * uBass);
-    float zoom = mix(4.5, 11.0, uParam2) * (1.0 - 0.14 * uBeat) * pulse;
+    // Water-ripple lens: concentric waves radially displace the sample point.
+    // Amplitude * wavenumber stays below 1 so the grid bends without folding over itself.
+    const float K = 9.0;
+    float amp = (0.030 + 0.040 * uBass + 0.035 * uBeat) * exp(-0.55 * r) * smoothstep(0.0, 0.15, r);
+    float phase = K * r - uTime * 3.2;
+    float wave = sin(phase);
+    vec2 pr = p + dir * amp * wave;
+
+    // Keep uTime multiplier constant so uParam1 drift never whip-spins at large uTime.
+    vec2 rp = rot(uTime * 0.38 + uParam1 * 1.2 + 0.12 * sin(uTime * 0.55)) * pr;
+
+    float zoom = mix(4.5, 11.0, uParam2) * (1.0 - 0.05 * uBeat);
     vec2 gp = rp * zoom;
+    // Wave slope lights crests and darkens troughs so the ripple reads as a surface.
+    float radialPulse = 1.0 + 0.6 * amp * K * cos(phase);
 
     // Soft anti-aliased checkerboard pattern using screen-space derivatives.
     vec2 f = fract(gp);
     vec2 id = floor(gp);
     float checker = mod(id.x + id.y, 2.0);
-    float aa = 0.035 + 0.015 * r;
-    float bx = smoothstep(0.0, aa, f.x) * smoothstep(1.0, 1.0 - aa, f.x);
-    float by = smoothstep(0.0, aa, f.y) * smoothstep(1.0, 1.0 - aa, f.y);
+    vec2 aa = max(vec2(0.035 + 0.015 * r), fwidth(gp) * 1.2);
+    float bx = smoothstep(0.0, aa.x, f.x) * smoothstep(1.0, 1.0 - aa.x, f.x);
+    float by = smoothstep(0.0, aa.y, f.y) * smoothstep(1.0, 1.0 - aa.y, f.y);
     float inside = bx * by;
 
     // Glowing grid seams between tiles.
@@ -73,7 +83,7 @@ void main() {
     // Crisp central high-frequency sparkle core.
     col += seamCol * exp(-r * 5.2) * (0.14 + 0.30 * uHigh);
 
-    col *= clamp(1.16 - 0.24 * dot(p, p), 0.26, 1.0);
+    col *= radialPulse * clamp(1.16 - 0.24 * dot(p, p), 0.26, 1.0);
     col = col / (1.0 + col * 0.35);
     FragColor = vec4(col, 1.0);
 }

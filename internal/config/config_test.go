@@ -35,7 +35,7 @@ func load(t *testing.T, body string) (*Config, error) {
 }
 
 func TestLoadDefaults(t *testing.T) {
-	cfg, err := load(t, "mix: {audio: a.wav, output: o.mp4}\ntracks:\n  - start: \"00:00\"\n  - start: \"01:00.5\"\n    transition_duration: 4\n")
+	cfg, err := load(t, "mix: {audio: a.wav, output: o.mp4}\ntracks:\n  - start: \"00:00\"\n    shader: a.frag\n  - start: \"01:00.5\"\n    shader: a.frag\n    transition_duration: 4\n")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,8 +74,8 @@ func TestLoadTrackDuration(t *testing.T) {
 		body string
 		want float64
 	}{
-		{"explicit zero", "mix: {audio: a.wav, output: o.mp4}\noverlay: {track_duration: 0}\ntracks: [{start: '0'}]\n", 0},
-		{"explicit positive", "mix: {audio: a.wav, output: o.mp4}\noverlay: {track_duration: 12.5}\ntracks: [{start: '0'}]\n", 12.5},
+		{"explicit zero", "mix: {audio: a.wav, output: o.mp4}\noverlay: {track_duration: 0}\ntracks: [{start: '0', shader: a.frag}]\n", 0},
+		{"explicit positive", "mix: {audio: a.wav, output: o.mp4}\noverlay: {track_duration: 12.5}\ntracks: [{start: '0', shader: a.frag}]\n", 12.5},
 	}
 	for _, c := range cases {
 		cfg, err := load(t, c.body)
@@ -91,24 +91,24 @@ func TestLoadTrackDuration(t *testing.T) {
 func TestLoadErrors(t *testing.T) {
 	const head = "mix: {audio: a.wav, output: o.mp4}\n"
 	cases := map[string]struct{ body, want string }{
-		"no audio":     {"mix: {output: o.mp4}\ntracks: [{start: '0'}]", "mix.audio"},
-		"no output":    {"mix: {audio: a.wav}\ntracks: [{start: '0'}]", "mix.output"},
-		"no tracks":    {head, "at least one track"},
-		"bad start":    {head + "tracks: [{start: 'zz'}]", "invalid start"},
-		"unsorted":     {head + "tracks: [{start: '02:00'}, {start: '01:00'}]", "ordered"},
-		"neg fps":      {"mix: {audio: a, output: o, fps: -1}\ntracks: [{start: '0'}]", "positive"},
-		"bad style":      {head + "overlay: {waveform_style: zig}\ntracks: [{start: '0'}]", "waveform_style"},
-		"bad styles":     {head + "overlay: {waveform_styles: [line, zig]}\ntracks: [{start: '0'}]", "waveform_styles[1]"},
-		"neg wave int":   {head + "overlay: {waveform_change_interval: -1}\ntracks: [{start: '0'}]", "waveform_change_interval"},
-		"bad trackwave":  {head + "tracks: [{start: '0', waveform_style: zig}]", "waveform_style"},
-		"bad position":   {head + "overlay: {position: left}\ntracks: [{start: '0'}]", "position"},
-		"neg card dur": {head + "overlay: {track_duration: -1}\ntracks: [{start: '0'}]", "track_duration"},
-		"neg vis int":  {head + "visuals: {change_interval: -1}\ntracks: [{start: '0'}]", "change_interval"},
-		"neg vis dur":  {head + "visuals: {transition_duration: -1}\ntracks: [{start: '0'}]", "visuals.transition_duration"},
-		"bad vignette": {head + "visuals: {vignette: 1.5}\ntracks: [{start: '0'}]", "visuals.vignette"},
-		"bad trans":    {head + "tracks: [{start: '0', transition: zoom}]", "transition"},
-		"neg duration": {head + "tracks: [{start: '0', transition_duration: -1}]", "transition_duration"},
-		"bad yaml":     {"mix: [", "parse config"},
+		"no audio":      {"mix: {output: o.mp4}\ntracks: [{start: '0'}]", "mix.audio"},
+		"no output":     {"mix: {audio: a.wav}\ntracks: [{start: '0'}]", "mix.output"},
+		"no tracks":     {head, "at least one track"},
+		"bad start":     {head + "tracks: [{start: 'zz'}]", "invalid start"},
+		"unsorted":      {head + "tracks: [{start: '02:00'}, {start: '01:00'}]", "ordered"},
+		"neg fps":       {"mix: {audio: a, output: o, fps: -1}\ntracks: [{start: '0'}]", "positive"},
+		"bad style":     {head + "overlay: {waveform_style: zig}\ntracks: [{start: '0'}]", "waveform_style"},
+		"bad styles":    {head + "overlay: {waveform_styles: [line, zig]}\ntracks: [{start: '0'}]", "waveform_styles[1]"},
+		"neg wave int":  {head + "overlay: {waveform_change_interval: -1}\ntracks: [{start: '0'}]", "waveform_change_interval"},
+		"bad trackwave": {head + "tracks: [{start: '0', waveform_style: zig}]", "waveform_style"},
+		"bad position":  {head + "overlay: {position: left}\ntracks: [{start: '0'}]", "position"},
+		"neg card dur":  {head + "overlay: {track_duration: -1}\ntracks: [{start: '0'}]", "track_duration"},
+		"neg vis int":   {head + "visuals: {change_interval: -1}\ntracks: [{start: '0'}]", "change_interval"},
+		"neg vis dur":   {head + "visuals: {transition_duration: -1}\ntracks: [{start: '0'}]", "visuals.transition_duration"},
+		"bad vignette":  {head + "visuals: {vignette: 1.5}\ntracks: [{start: '0'}]", "visuals.vignette"},
+		"bad trans":     {head + "tracks: [{start: '0', transition: zoom}]", "transition"},
+		"neg duration":  {head + "tracks: [{start: '0', transition_duration: -1}]", "transition_duration"},
+		"bad yaml":      {"mix: [", "parse config"},
 	}
 	for name, c := range cases {
 		_, err := load(t, c.body)
@@ -148,7 +148,7 @@ func TestResolveWaveformStyle(t *testing.T) {
 	}
 
 	// Omitting waveform_change_interval with multiple waveform_styles defaults to 60s.
-	loaded, err := load(t, "mix: {audio: a.wav, output: o.mp4}\noverlay: {waveform_styles: [bars, line]}\ntracks: [{start: '0'}]\n")
+	loaded, err := load(t, "mix: {audio: a.wav, output: o.mp4}\noverlay: {waveform_styles: [bars, line]}\ntracks: [{start: '0', shader: a.frag}]\n")
 	if err != nil {
 		t.Fatalf("load: %v", err)
 	}
@@ -160,7 +160,7 @@ func TestResolveWaveformStyle(t *testing.T) {
 	}
 
 	// Default style without cycling stays constant.
-	plain, err := load(t, "mix: {audio: a.wav, output: o.mp4}\noverlay: {waveform_style: spectrum}\ntracks: [{start: '0'}]\n")
+	plain, err := load(t, "mix: {audio: a.wav, output: o.mp4}\noverlay: {waveform_style: spectrum}\ntracks: [{start: '0', shader: a.frag}]\n")
 	if err != nil {
 		t.Fatalf("load plain: %v", err)
 	}
@@ -252,6 +252,7 @@ tracks:
     shader: "../shaders/neon_grid.frag"
   - start: "01:00"
     art: "/abs/cover2.jpg"
+    shader: "/abs/neon.frag"
 `
 	p := filepath.Join(dir, "mix.yaml")
 	if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
@@ -272,11 +273,31 @@ tracks:
 		{"track0.art", cfg.Tracks[0].Art, filepath.Join(dir, "cover.jpg")},
 		{"track0.shader", cfg.Tracks[0].Shader, filepath.Join(filepath.Dir(dir), "shaders", "neon_grid.frag")},
 		{"track1.art abs", cfg.Tracks[1].Art, "/abs/cover2.jpg"},
-		{"track1.shader empty", cfg.Tracks[1].Shader, ""},
+		{"track1.shader abs", cfg.Tracks[1].Shader, "/abs/neon.frag"},
 	}
 	for _, c := range cases {
 		if c.got != c.want {
 			t.Errorf("%s = %q; want %q", c.name, c.got, c.want)
 		}
+	}
+}
+
+func TestValidateShaderCoverageAndCueOrder(t *testing.T) {
+	const head = "mix: {audio: a.wav, output: o.mp4}\n"
+	cases := map[string]struct{ body, want string }{
+		"no shader anywhere": {head + "tracks: [{start: '0'}]\n", "shader is required"},
+		"cue order after transition shift": {
+			head + "tracks: [{start: '0'}]\ntimeline: [{start: '10:00', shader: a.frag, transition_duration: 60}, {start: '10:30', shader: b.frag, transition_duration: 5}]\n",
+			"must be after the previous shader cue",
+		},
+	}
+	for name, c := range cases {
+		_, err := load(t, c.body)
+		if err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: got %v, want error containing %q", name, err, c.want)
+		}
+	}
+	if _, err := load(t, head+"tracks: [{start: '0'}]\ntimeline: [{start: '0', shader: a.frag}]\n"); err != nil {
+		t.Errorf("cue shader should satisfy coverage: %v", err)
 	}
 }

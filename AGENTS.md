@@ -4,7 +4,7 @@ Guidance for coding agents working in the `mixvis` repository.
 
 ## Project Overview
 
-`mixvis` is a YAML-driven Go CLI that renders audio-reactive visual videos (`.mp4`) for DJ mixes using embedded GLSL fragment shaders, smooth/noise/radial/wipe transitions, automatic mid-track/breakdown shader rotation, breathing vignette, and 2D album-art/track-info/waveform overlays. See [shaders/README.md](shaders/README.md) for the shader catalog and parameter docs.
+`mixvis` is a YAML-driven Go CLI that renders audio-reactive visual videos (`.mp4`) for DJ mixes using embedded GLSL fragment shaders, smooth/noise/radial/wipe transitions, an explicit `timeline[]` of shader cues (or automatic mid-track/breakdown shader rotation), breathing vignette, and 2D album-art/track-info/waveform overlays. See [shaders/README.md](shaders/README.md) for the shader catalog and parameter docs.
 
 ## Tech Stack
 
@@ -26,10 +26,10 @@ Guidance for coding agents working in the `mixvis` repository.
 ├── Makefile                      # build, lint, test, clean, help targets
 ├── go.mod / go.sum               # Go module definition
 ├── retro-breaks/
-│   └── mix.yaml                  # Example multi-track mix showcasing all 24 built-in shaders
+│   └── mix.yaml                  # Example multi-track mix driven by an explicit `timeline[]` of shader/waveform/transition cues
 ├── cmd/
 │   └── mixvis/
-│       ├── main.go               # CLI flags, config load, 3-stage pipeline & software test mode
+│       ├── main.go               # CLI flags, config load, 3-stage pipeline, `analyze` subcommand, preview window & software test mode
 │       └── main_test.go          # Tests for frameRange preview slicing
 ├── internal/
 │   ├── config/
@@ -37,22 +37,26 @@ Guidance for coding agents working in the `mixvis` repository.
 │   │   └── config_test.go        # Unit tests for defaults, validation errors, timestamps
 │   ├── timeline/
 │   │   ├── timeline.go           # Track selection, transition window & overlay alpha envelope
+│   │   ├── hints.go              # `analyze` breakdown hint file (YAML) read/write
 │   │   ├── timeline_test.go      # Unit tests for transitions, clamping, overlay fade
 │   │   ├── visuals.go            # PlanVisuals: periodic rotation & breakdown detection
 │   │   └── visuals_test.go       # Unit tests for breakdown/periodic visual planning
 │   ├── audio/
 │   │   ├── analyzer.go           # ffmpeg PCM pipe -> per-frame bands, RMS, beat & waveform
+│   │   ├── cache.go              # On-disk analysis cache (key: file stat, fps, analyzer constants)
 │   │   ├── fft.go                # Hann window & in-place radix-2 Cooley-Tukey FFT
 │   │   └── analyzer_test.go      # Synthetic sine/click/silence tests + ffmpeg integration test
 │   ├── renderer/
 │   │   ├── gl.go                 # Hidden GLFW context, FBO A/B/Out/Prev, PBO readback, vignette
 │   │   ├── shaders.go            # Fullscreen vert shader, Uniforms, evolving params, GLSL loader
-│   │   ├── shaders_test.go       # Embedded/disk shader loading tests (all 24 shaders)
+│   │   ├── shaders_test.go       # Embedded/disk shader loading tests (all built-in shaders)
 │   │   └── gl_test.go            # Main-thread GL tests for Y-flip, transitions, compile errors
 │   ├── overlay/
 │   │   ├── overlay.go            # Compositor blending cached track cards & live waveform
+│   │   ├── card.go               # Track card rendering
+│   │   ├── transition.go         # Waveform-style transition blending
 │   │   ├── overlay_test.go       # Unit tests for overlay layout & compositing
-│   │   └── waveform.go           # Mirrored-bars and line waveform renderer
+│   │   └── waveform.go           # Waveform renderers (mirrored_bars, line, bars, circular, spectrum)
 │   └── encoder/
 │       ├── ffmpeg.go             # Raw top-left RGBA stdin pipe -> libx264/AAC mp4 muxer
 │       └── testwav.go            # Synthetic mono 16-bit 44.1 kHz test WAV generator
@@ -60,7 +64,7 @@ Guidance for coding agents working in the `mixvis` repository.
     ├── embed.go                  # //go:embed *.frag — embeds all built-in shaders into the binary
     ├── README.md                 # Shader catalog, uniform contract, and uParam1..3 documentation
     ├── dissolve.frag             # FBO A/B transition blend, Y-flip, and breathing vignette
-    └── *.frag                    # 24 built-in shaders (15 energetic, 9 calm; 2 use uPrevFrame)
+    └── *.frag                    # 57 built-in shaders (32 energetic, 19 calm, 6 explicit-only; some use uPrevFrame)
 ```
 
 ### Package Dependency Direction
@@ -90,14 +94,16 @@ Files like `beats.flac`, `beats.cue`, `beats_preview.mp4`, `my_mix_visuals.mp4`,
 
 ### YAML Schema (`internal/config/config.go`)
 - `mix`: `audio` (required), `output` (required), `width` (default `1920`), `height` (default `1080`), `fps` (default `60`).
-- `overlay`: `waveform_style` (`mirrored_bars` | `line`, default `mirrored_bars`), `position` (`bottom` | `top`, default `bottom`), optional `font_path`, `track_duration` (`*float64`, default `6.0`s hold; `0` = stay visible until next track, fading out on transition).
+- `overlay`: `waveform_style` (`mirrored_bars` | `line` | `bars` | `circular` | `spectrum` | `none`, default `mirrored_bars`), `waveform_styles` (optional pool rotated every `waveform_change_interval` seconds, default `120` when the pool has >1 entry), `position` (`bottom` | `top`, default `bottom`), optional `font_path`, `track_duration` (`*float64`, default `6.0`s hold; `0` = stay visible until next track, fading out on transition).
 - `visuals`:
   - `change_interval` (`*float64`, default `60.0`s; `0` = change shaders only on new track)
   - `transition_duration` (`*float64`, default `6.0`s cross-fade for automatic shader changes)
   - `breakdown_detection` (`*bool`, default `true`; switches to calmer shaders during sustained low-energy dips)
   - `vignette` (`*float64`, default `0.35`, range `0..1`; `0` disables; breathes `±25%` over time)
-  - `calm_shaders` / `energetic_shaders`: optional override lists (defaults to the 9 calm and 15 energetic embedded shaders)
-- `tracks[]` (at least 1, ordered by `start`): `start` (`SS`, `MM:SS`, or `HH:MM:SS` with optional fractional seconds), `artist`, `title`, `art`, `shader` (disk path or embedded shader name like `neon_grid.frag`; disk files take precedence, fallback matches `filepath.Base` against `shaders.FS`), `image` (optional PNG/JPEG/GIF path bound to `uImage`), `transition` (`dissolve` | `noise_dissolve` | `radial` | `wipe` | `wipe_vertical` | `wipe_diagonal` | `zoom_blur` | `pixelate` | `swirl` | `blinds`, default `dissolve`), `transition_duration` (`>= 0`, seconds leading **up to** `start`).
+  - `calm_shaders` / `energetic_shaders`: optional override lists (defaults to the 19 calm and 32 energetic embedded shaders)
+  - `params` / `image`: optional global defaults for `uParam1..3` (`{min, max, audio_reactive, audio_source}` each, values `0..1`) and `uImage`
+- `tracks[]` (at least 1, ordered by `start`): `start` (`SS`, `MM:SS`, or `HH:MM:SS` with optional fractional seconds), `artist`, `title`, `art`, `shader` (disk path or embedded shader name like `neon_grid.frag`; disk files take precedence, fallback matches `filepath.Base` against `shaders.FS`), `image` (optional PNG/JPEG/GIF path bound to `uImage`), `transition` (`dissolve` | `noise_dissolve` | `radial` | `wipe` | `wipe_vertical` | `wipe_diagonal` | `zoom_blur` | `pixelate` | `swirl` | `blinds`, default `dissolve`), `transition_duration` (`>= 0`, seconds leading **up to** `start`), plus optional `waveform_style` and `params` overrides. Every track needs a `shader` unless a `timeline[]` cue sets one.
+- `timeline[]` (optional, ordered by `start`): explicit cues with `start`, `shader`, `image`, `waveform_style`, `transition`, `transition_duration` (seconds **starting at** `start`; the new shader is fully in at `start + transition_duration`) and `params`. When any cue sets a shader, it replaces automatic rotation and breakdown switching. `start + transition_duration` must be strictly increasing across shader cues.
 
 ### GLSL Shader Contract (`#version 330 core`)
 Every track fragment shader receives:
@@ -138,10 +144,14 @@ go test -run TestAnalyzeBands ./internal/audio
 ```sh
 ./bin/mixvis -dry-run -config mix.yaml                    # Validate config & print timeline summary
 ./bin/mixvis -software-test -config mix.yaml              # Render synthetic color ramp (generates temp WAV if audio missing; default 5s)
-./bin/mixvis -config mix.yaml -start 10 -duration 15      # Preview slice [start, start+duration)
+./bin/mixvis -config mix.yaml -start 10s -duration 15s    # Preview slice [start, start+duration)
+./bin/mixvis -config mix.yaml --preview                   # Live preview window (Space pause, Left/Right ±10s, J/K next/previous transition −2s)
+./bin/mixvis analyze beats.flac                           # Detect breakdowns and write a YAML hint file
 ```
 
-There is no `-output` flag; output always goes to `mix.output` in the YAML config. To render a review/preview clip without modifying `mix.yaml` or overwriting `my_mix_visuals.mp4`, pass a temporary YAML config (with absolute paths for `audio` and `shader`) via `-config`. For multi-track review clips, pick `-start` around a track transition (e.g., `-start 257 -duration 30` for the `04:32` transition) so both shaders and the transition window appear.
+Other flags: `--resolution WxH`, `--codec` (`libx264` | `h264_videotoolbox` | `h264_nvenc`), `--fast` (quick preview encode), `--pbo` (async readback). Audio analysis results are cached under `os.UserCacheDir()/mixvis/analysis`; bump `cacheVersion` in `internal/audio/cache.go` when changing the cache format.
+
+There is no `-output` flag; output always goes to `mix.output` in the YAML config. To render a review/preview clip without modifying `mix.yaml` or overwriting `my_mix_visuals.mp4`, pass a temporary YAML config (with absolute paths for `audio` and `shader`) via `-config`. For multi-track review clips, pick `-start` around a track transition (e.g., `-start 257s -duration 30s` for the `04:32` transition) so both shaders and the transition window appear.
 
 ### Test Environment Notes
 - `internal/renderer/gl_test.go` and full `bin/mixvis` renders (everything except `-dry-run` and `-software-test`, including `-duration` previews) open a hidden GLFW/OpenGL 3.3 Core window on the OS main thread. They **require access to a window server / GPU pixel format**:

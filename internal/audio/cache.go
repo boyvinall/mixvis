@@ -74,8 +74,12 @@ func cacheKey(audioPath string, fps int) (string, error) {
 	}
 
 	h := sha256.New()
-	_, _ = fmt.Fprintf(h, "v=%d\npath=%s\nsize=%d\nmtime=%d\nfps=%d\nsr=%d\nfft=%d\nbins=%d\n",
-		cacheVersion, absPath, info.Size(), info.ModTime().UnixNano(), fps, sampleRate, fftSize, waveformBins)
+	_, _ = fmt.Fprintf(h, "v=%d\npath=%s\nsize=%d\nmtime=%d\nfps=%d\nsr=%d\nfft=%d\nbins=%d\n"+
+		"bands=%g,%g,%g,%g,%g,%g\ntau=%g,%g,%g,%g\nbeat=%g,%g,%g,%g,%g\n",
+		cacheVersion, absPath, info.Size(), info.ModTime().UnixNano(), fps, sampleRate, fftSize, waveformBins,
+		bassLowHz, bassHighHz, midLowHz, midHighHz, highLowHz, highHighHz,
+		attackTau, decayTau, peakDecayTau, beatDecayTau,
+		beatWindowS, beatCooldown, beatStdMult, minPeakFloor, minFluxFloor)
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 

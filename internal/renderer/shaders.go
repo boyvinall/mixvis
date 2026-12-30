@@ -31,6 +31,7 @@ void main() {
 type Uniforms struct {
 	Resolution [2]float32 // uResolution
 	Time       float32    // uTime (seconds)
+	SegTime    float32    // uSegTime (seconds since the segment became fully active; negative while it transitions in)
 	Bass       float32    // uBass (0..1)
 	Mid        float32    // uMid (0..1)
 	High       float32    // uHigh (0..1)
@@ -44,6 +45,7 @@ type trackProgram struct {
 	id          uint32
 	uResolution int32
 	uTime       int32
+	uSegTime    int32
 	uBass       int32
 	uMid        int32
 	uHigh       int32
@@ -235,6 +237,7 @@ func newTrackProgram(fragPath string) (trackProgram, error) {
 		id:          id,
 		uResolution: gl.GetUniformLocation(id, gl.Str("uResolution\x00")),
 		uTime:       gl.GetUniformLocation(id, gl.Str("uTime\x00")),
+		uSegTime:    gl.GetUniformLocation(id, gl.Str("uSegTime\x00")),
 		uBass:       gl.GetUniformLocation(id, gl.Str("uBass\x00")),
 		uMid:        gl.GetUniformLocation(id, gl.Str("uMid\x00")),
 		uHigh:       gl.GetUniformLocation(id, gl.Str("uHigh\x00")),
@@ -254,6 +257,9 @@ func (p trackProgram) applyUniforms(u Uniforms) {
 	}
 	if p.uTime >= 0 {
 		gl.Uniform1f(p.uTime, u.Time)
+	}
+	if p.uSegTime >= 0 {
+		gl.Uniform1f(p.uSegTime, u.SegTime)
 	}
 	if p.uBass >= 0 {
 		gl.Uniform1f(p.uBass, u.Bass)

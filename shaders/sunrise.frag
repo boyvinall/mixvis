@@ -5,11 +5,12 @@ out vec4 FragColor;
 
 uniform vec2  uResolution;
 uniform float uTime;
+uniform float uSegTime;
 uniform float uBass;
 uniform float uMid;
 uniform float uHigh;
 uniform float uBeat;
-uniform float uParam1; // Sun elevation above horizon
+uniform float uParam1; // (unused) sun now starts mid-screen and sets over 2m30s
 uniform float uParam2; // Cloud cover & god-ray intensity
 uniform float uParam3; // Sky warmth (golden dawn <-> rose/violet sunrise)
 
@@ -67,7 +68,7 @@ vec3 renderSkyAndClouds(vec2 p, vec2 sunPos, float cloudAmt, float warmth, float
     vec2 sDiff = p - sunPos;
     float sDist = length(sDiff);
     float sAng = atan(sDiff.y, sDiff.x);
-    float sunRad = 0.14 + 0.015 * uBass + 0.01 * uBeat;
+    float sunRad = 0.14 + 0.005 * uBass + 0.003 * uBeat;
 
     // Crepuscular god rays radiating upward from the sun.
     float rayPattern = pow(0.5 + 0.5 * cos(sAng * 14.0 + sin(uTime * 0.18) * 0.5), 4.0)
@@ -84,7 +85,7 @@ vec3 renderSkyAndClouds(vec2 p, vec2 sunPos, float cloudAmt, float warmth, float
     sky += mix(haloCol, sunCol, 0.5) * rays * 0.72;
 
     float disc = smoothstep(sunRad + 0.012, sunRad - 0.008, sDist);
-    sky = mix(sky, sunCol * (1.28 + 0.22 * uBeat), disc);
+    sky = mix(sky, sunCol * (1.28 + 0.07 * uBeat), disc);
 
     // Layered drifting clouds with bright sunlit undersides (constant uTime drift -> smooth at 81m+).
     vec2 cuv = vec2(p.x * 1.8 / (h + 0.32), 1.4 / (h + 0.24)) + vec2(uTime * 0.055, uTime * 0.025);
@@ -107,11 +108,16 @@ void main() {
     p.x *= uResolution.x / max(uResolution.y, 1.0);
 
     float horizY = -0.18;
-    float sunY = horizY + mix(0.05, 0.34, clamp(uParam1, 0.0, 1.0)) + 0.035 * sin(uTime * 0.22);
-    vec2 sunPos = vec2(sin(uTime * 0.11) * 0.14, sunY);
+    // The sun starts at screen centre once fully visible, then sinks below the water over SINK_SECONDS.
+    const float SINK_SECONDS = 150.0;
+    float seg = max(uSegTime, 0.0);
+    float sink = clamp(seg / SINK_SECONDS, 0.0, 1.0);
+    sink = mix(sink, smoothstep(0.0, 1.0, sink), 0.25);
+    float sunY = mix(0.0, horizY - 0.17, sink) + 0.012 * sin(seg * 0.035) * (1.0 - sink);
+    vec2 sunPos = vec2(sin(seg * 0.018) * 0.14, sunY);
     float cloudAmt = clamp(uParam2, 0.0, 1.0);
     float warmth = clamp(uParam3, 0.0, 1.0);
-    float audioGlow = 0.22 * uBass + 0.18 * uBeat;
+    float audioGlow = 0.10 * uBass + 0.07 * uBeat;
 
     vec3 col;
     if (p.y >= horizY) {

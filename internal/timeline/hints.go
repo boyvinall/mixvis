@@ -64,12 +64,12 @@ func BuildHints(audioPath string, durationSec float64, fps int, opts BreakdownOp
 		Duration:    FormatTimestamp(durationSec),
 		DurationSec: round2(durationSec),
 		FPS:         fps,
-		Options:    HintOptions(opts),
-		Breakdowns: breakdowns,
+		Options:     HintOptions(opts),
+		Breakdowns:  breakdowns,
 	}
 }
 
-// MarshalYAML encodes the hints document as YAML.
+// MarshalYAMLBytes encodes the hints document as YAML.
 func (h *HintsFile) MarshalYAMLBytes() ([]byte, error) {
 	b, err := yaml.Marshal(h)
 	if err != nil {

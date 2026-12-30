@@ -47,7 +47,7 @@ void main() {
 
     // Radial beat ripple propagating across the PCB lattice.
     float distCenter = length(p);
-    float waveSpeed = 1.4 + 1.6 * uParam2;
+    float waveSpeed = 1.4 + 0.7 * uParam2;
     float ripple = sin(distCenter * 6.5 - uTime * waveSpeed + rnd * 1.8);
     float pulse = smoothstep(0.25, 1.0, ripple) * (0.45 + 0.45 * uBeat);
 

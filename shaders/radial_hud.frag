@@ -18,7 +18,7 @@ const float TAU = 6.28318530718;
 float eqChannel(vec2 p) {
     float r = length(p);
     float a = atan(p.y, p.x);
-    float rotSpeed = 0.18 + 0.45 * uParam2;
+    float rotSpeed = 0.04 + 0.11 * uParam2;
 
     // Inner pulsing core ring.
     float coreR = 0.24 + 0.08 * uBass + 0.04 * uBeat;

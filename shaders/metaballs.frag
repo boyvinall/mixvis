@@ -35,10 +35,11 @@ void main() {
 
     for (float i = 0.0; i < 6.0; i++) {
         float phase = i * 1.0471975;
+        float escape = 1.0 + 0.3 * smoothstep(0.35, 1.0, sin(t * 0.23 + i * 2.1));
         vec2 center = vec2(
             sin(t * (0.62 + 0.08 * i) + phase) * (0.54 + 0.42 * uParam2 + 0.04 * uMid),
             cos(t * (0.48 + 0.11 * i) - phase * 1.3) * (0.42 + 0.32 * uParam2 + 0.03 * uMid)
-        );
+        ) * escape;
         float radius = (0.13 + 0.14 * uParam1) + 0.05 * sin(t * 1.1 + i * 2.3) + 0.02 * uBass;
         vec2 d = p - center;
         float dist2 = dot(d, d) + 0.0004;

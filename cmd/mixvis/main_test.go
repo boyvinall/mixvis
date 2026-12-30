@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"mixvis/internal/config"
 	"mixvis/internal/encoder"
 )
 
@@ -300,6 +301,34 @@ func TestParseResolution(t *testing.T) {
 		}
 		if w != tc.wantW || h != tc.wantH {
 			t.Errorf("parseResolution(%q) = (%d, %d), want (%d, %d)", tc.input, w, h, tc.wantW, tc.wantH)
+		}
+	}
+}
+
+func TestAdjacentTransitionLead(t *testing.T) {
+	tracks := []config.Track{
+		{StartSec: 0},
+		{StartSec: 100, TransitionDuration: 10},
+		{StartSec: 200, TransitionDuration: 0},
+	}
+	cases := []struct {
+		name    string
+		t       float64
+		forward bool
+		want    float64
+		ok      bool
+	}{
+		{"forward from start", 0, true, 88, true},
+		{"forward inside lead window skips to next", 89, true, 198, true},
+		{"forward past last", 199, true, 0, false},
+		{"backward from middle", 150, false, 88, true},
+		{"backward just after landing goes earlier", 88.2, false, 0, true},
+		{"backward before first", 50, false, 0, true},
+	}
+	for _, c := range cases {
+		got, ok := adjacentTransitionLead(tracks, c.t, c.forward)
+		if ok != c.ok || (ok && got != c.want) {
+			t.Errorf("%s: got (%v, %v), want (%v, %v)", c.name, got, ok, c.want, c.ok)
 		}
 	}
 }
