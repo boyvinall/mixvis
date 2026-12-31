@@ -71,6 +71,7 @@ func TestTransitionMode(t *testing.T) {
 		{"pixelate", 7},
 		{"swirl", 8},
 		{"blinds", 9},
+		{"clock", 10},
 	}
 	for _, tc := range cases {
 		if got := transitionMode(tc.in); got != tc.want {
@@ -143,7 +144,7 @@ void main() {
 		}
 
 		// 2. Verify all transition modes blend A -> B cleanly.
-		for _, mode := range []string{"dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds"} {
+		for _, mode := range []string{"dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds", "clock"} {
 			next := tracks[1]
 			state := timeline.State{
 				Active:             tracks[0],

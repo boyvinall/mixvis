@@ -111,7 +111,7 @@ type TimelineEvent struct {
 	Shader             string        `yaml:"shader"`              // Optional shader path or embedded name
 	Image              string        `yaml:"image"`               // Optional image path bound to uImage
 	WaveformStyle      string        `yaml:"waveform_style"`      // Optional waveform style change at this timestamp
-	Transition         string        `yaml:"transition"`          // dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, or blinds
+	Transition         string        `yaml:"transition"`          // dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, blinds, or clock
 	TransitionDuration float64       `yaml:"transition_duration"` // Seconds starting at start
 	Params             *ShaderParams `yaml:"params"`              // Optional per-cue shader parameter overrides
 	StartSec           float64       `yaml:"-"`                   // Parsed timestamp in seconds
@@ -477,9 +477,9 @@ func validate(cfg *Config) error {
 	}
 	for i, tr := range cfg.Tracks {
 		switch tr.Transition {
-		case "dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds":
+		case "dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds", "clock":
 		default:
-			return fmt.Errorf("track %d (%q): transition %q must be dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, or blinds", i, tr.Title, tr.Transition)
+			return fmt.Errorf("track %d (%q): transition %q must be dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, blinds, or clock", i, tr.Title, tr.Transition)
 		}
 		if tr.WaveformStyle != "" && !isValidWaveformStyle(tr.WaveformStyle) {
 			return fmt.Errorf("track %d (%q): waveform_style %q must be mirrored_bars, line, bars, circular, spectrum, or none", i, tr.Title, tr.WaveformStyle)
@@ -501,9 +501,9 @@ func validate(cfg *Config) error {
 	}
 	for i, ev := range cfg.Timeline {
 		switch ev.Transition {
-		case "dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds":
+		case "dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds", "clock":
 		default:
-			return fmt.Errorf("timeline[%d]: transition %q must be dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, or blinds", i, ev.Transition)
+			return fmt.Errorf("timeline[%d]: transition %q must be dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, blinds, or clock", i, ev.Transition)
 		}
 		if ev.WaveformStyle != "" && !isValidWaveformStyle(ev.WaveformStyle) {
 			return fmt.Errorf("timeline[%d]: waveform_style %q must be mirrored_bars, line, bars, circular, spectrum, or none", i, ev.WaveformStyle)

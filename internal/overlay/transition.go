@@ -179,6 +179,14 @@ func maskProgress(mode string, uvX, uvY, p, baseT float64) float64 {
 		slat := uvY*8.0 - math.Floor(uvY*8.0)
 		const edge = 0.08
 		return smoothstep(slat-edge, slat+edge, p*(1.0+2.0*edge)-edge)
+	case "clock":
+		dx, dy := uvX-0.5, uvY-0.5
+		angle := 0.0
+		if dx != 0 || dy != 0 {
+			angle = fract(math.Atan2(dx, -dy)/tau + 1.0)
+		}
+		const edge = 0.02
+		return smoothstep(angle-edge, angle+edge, p*(1.0+2.0*edge)-edge)
 	default:
 		return baseT
 	}

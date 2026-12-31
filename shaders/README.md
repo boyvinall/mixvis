@@ -88,7 +88,7 @@ Every track shader receives:
 
 ## Transitions (`dissolve.frag`)
 
-All transitions blend `uTexA` → `uTexB` using `uProgress` (`0..1`) and `uMode`, apply the single GPU Y-flip, and finish with the breathing edge vignette (`uVignette`). Automatic mid-track rotations cycle through all 10 modes in order.
+All transitions blend `uTexA` → `uTexB` using `uProgress` (`0..1`) and `uMode`, apply the single GPU Y-flip, and finish with the breathing edge vignette (`uVignette`). Automatic mid-track rotations cycle through all 11 modes in order.
 
 | YAML value | `uMode` | Effect |
 | --- | --- | --- |
@@ -102,3 +102,4 @@ All transitions blend `uTexA` → `uTexB` using `uProgress` (`0..1`) and `uMode`
 | `pixelate` | `7` | Retro mosaic/pixelation crossfade peaking at the midpoint |
 | `swirl` | `8` | Hypnotic vortex twist dissolve centered on the frame |
 | `blinds` | `9` | Horizontal Venetian-blinds slat wipe (8 slats) |
+| `clock` | `10` | Clockwise radial sweep starting from 12 o'clock (top-center) |

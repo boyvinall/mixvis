@@ -169,6 +169,7 @@ const (
 	modePixelate      int32 = 7
 	modeSwirl         int32 = 8
 	modeBlinds        int32 = 9
+	modeClock         int32 = 10
 )
 
 func transitionMode(mode string) int32 {
@@ -191,6 +192,8 @@ func transitionMode(mode string) int32 {
 		return modeSwirl
 	case "blinds":
 		return modeBlinds
+	case "clock":
+		return modeClock
 	default:
 		return modeDissolve
 	}
