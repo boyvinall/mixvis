@@ -139,6 +139,7 @@ type dissolveProgram struct {
 	uTexB     int32
 	uProgress int32
 	uMode     int32
+	uCount    int32
 	uVignette int32
 }
 
@@ -173,29 +174,39 @@ const (
 )
 
 func transitionMode(mode string) int32 {
-	switch mode {
+	m, _ := transitionModeAndCount(mode)
+	return m
+}
+
+func transitionModeAndCount(spec string) (mode, count int32) {
+	base, n, err := config.ParseTransition(spec)
+	if err != nil {
+		return modeDissolve, 1
+	}
+	count = int32(n)
+	switch base {
 	case "noise_dissolve":
-		return modeNoiseDissolve
+		return modeNoiseDissolve, count
 	case "radial":
-		return modeRadial
+		return modeRadial, count
 	case "wipe":
-		return modeWipe
+		return modeWipe, count
 	case "wipe_vertical":
-		return modeWipeVertical
+		return modeWipeVertical, count
 	case "wipe_diagonal":
-		return modeWipeDiagonal
+		return modeWipeDiagonal, count
 	case "zoom_blur":
-		return modeZoomBlur
+		return modeZoomBlur, count
 	case "pixelate":
-		return modePixelate
+		return modePixelate, count
 	case "swirl":
-		return modeSwirl
+		return modeSwirl, count
 	case "blinds":
-		return modeBlinds
+		return modeBlinds, count
 	case "clock":
-		return modeClock
+		return modeClock, count
 	default:
-		return modeDissolve
+		return modeDissolve, 1
 	}
 }
 
@@ -308,6 +319,7 @@ func newDissolveProgram(fragPath string) (dissolveProgram, error) {
 		uTexB:     gl.GetUniformLocation(id, gl.Str("uTexB\x00")),
 		uProgress: gl.GetUniformLocation(id, gl.Str("uProgress\x00")),
 		uMode:     gl.GetUniformLocation(id, gl.Str("uMode\x00")),
+		uCount:    gl.GetUniformLocation(id, gl.Str("uCount\x00")),
 		uVignette: gl.GetUniformLocation(id, gl.Str("uVignette\x00")),
 	}, nil
 }

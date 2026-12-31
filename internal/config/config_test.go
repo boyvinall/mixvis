@@ -301,3 +301,34 @@ func TestValidateShaderCoverageAndCueOrder(t *testing.T) {
 		t.Errorf("cue shader should satisfy coverage: %v", err)
 	}
 }
+
+func TestParseTransition(t *testing.T) {
+	valid := []struct {
+		spec  string
+		mode  string
+		count int
+	}{
+		{"dissolve", "dissolve", 1},
+		{"clock", "clock", 1},
+		{"clock:1", "clock", 1},
+		{"clock:3", "clock", 3},
+		{"clock:32", "clock", 32},
+	}
+	for _, tc := range valid {
+		mode, count, err := ParseTransition(tc.spec)
+		if err != nil {
+			t.Errorf("ParseTransition(%q) unexpected error: %v", tc.spec, err)
+			continue
+		}
+		if mode != tc.mode || count != tc.count {
+			t.Errorf("ParseTransition(%q) = (%q, %d), want (%q, %d)", tc.spec, mode, count, tc.mode, tc.count)
+		}
+	}
+
+	invalid := []string{"", "unknown", "clock:", "clock:0", "clock:-1", "clock:33", "clock:abc", "wipe:3", "blinds:4"}
+	for _, spec := range invalid {
+		if _, _, err := ParseTransition(spec); err == nil {
+			t.Errorf("ParseTransition(%q) expected error, got nil", spec)
+		}
+	}
+}

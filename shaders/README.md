@@ -102,4 +102,4 @@ All transitions blend `uTexA` → `uTexB` using `uProgress` (`0..1`) and `uMode`
 | `pixelate` | `7` | Retro mosaic/pixelation crossfade peaking at the midpoint |
 | `swirl` | `8` | Hypnotic vortex twist dissolve centered on the frame |
 | `blinds` | `9` | Horizontal Venetian-blinds slat wipe (8 slats) |
-| `clock` | `10` | Clockwise radial sweep starting from 12 o'clock (top-center) |
+| `clock` / `clock:N` | `10` | Clockwise radial sweep starting from 12 o'clock; optional `:N` (`1..32`, default `1`) sets the number of evenly spaced sweeping spokes (e.g. `clock:3`) |

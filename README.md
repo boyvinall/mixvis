@@ -187,7 +187,7 @@ Timestamps accept `SS`, `MM:SS`, or `HH:MM:SS` (with optional fractional seconds
 
 All transitions are GPU-composited with a single Y-flip and optional breathing vignette:
 
-`dissolve` · `noise_dissolve` · `radial` · `wipe` · `wipe_vertical` · `wipe_diagonal` · `zoom_blur` · `pixelate` · `swirl` · `blinds` · `clock`
+`dissolve` · `noise_dissolve` · `radial` · `wipe` · `wipe_vertical` · `wipe_diagonal` · `zoom_blur` · `pixelate` · `swirl` · `blinds` · `clock` (`clock:N` for `1..32` spokes, e.g. `clock:3`)
 
 See [shaders/README.md](shaders/README.md#transitions-dissolvefrag) for descriptions of each mode.
 

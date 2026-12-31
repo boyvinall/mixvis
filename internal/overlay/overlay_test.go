@@ -333,6 +333,7 @@ func TestCompositeWithTransition(t *testing.T) {
 		"swirl",
 		"blinds",
 		"clock",
+		"clock:3",
 	}
 
 	const w, h = 160, 90
@@ -400,10 +401,10 @@ func TestCompositeWithTransition(t *testing.T) {
 }
 
 func TestClockMaskDirection(t *testing.T) {
-	// At p=0.25 (swept 12 o'clock -> 3 o'clock):
+	// Single spoke at p=0.25 (swept 12 o'clock -> 3 o'clock):
 	// upper-right (1:30) should be fully B (1.0), while lower-right (4:30),
 	// lower-left (7:30), and upper-left (10:30) should still be A (0.0).
-	if got := maskProgress("clock", 0.75, 0.25, 0.25, 0.25); got != 1.0 {
+	if got := maskProgress("clock", 0.75, 0.25, 0.25, 0.25, 1); got != 1.0 {
 		t.Errorf("1:30 at p=0.25: got %v, want 1.0", got)
 	}
 	for name, pt := range map[string][2]float64{
@@ -411,17 +412,39 @@ func TestClockMaskDirection(t *testing.T) {
 		"7:30":  {0.25, 0.75},
 		"10:30": {0.25, 0.25},
 	} {
-		if got := maskProgress("clock", pt[0], pt[1], 0.25, 0.25); got != 0.0 {
+		if got := maskProgress("clock", pt[0], pt[1], 0.25, 0.25, 1); got != 0.0 {
 			t.Errorf("%s at p=0.25: got %v, want 0.0", name, got)
 		}
 	}
-	// Endpoints and exact center must be 0.0 at p=0 and 1.0 at p=1.
-	for _, pt := range [][2]float64{{0.5, 0.5}, {0.5, 0.1}, {0.9, 0.5}, {0.1, 0.5}} {
-		if got := maskProgress("clock", pt[0], pt[1], 0.0, 0.0); got != 0.0 {
-			t.Errorf("point %v at p=0: got %v, want 0.0", pt, got)
+	// Three spokes at p=0.5 (12->2, 4->6, 8->10 o'clock swept):
+	// 1:00, 5:00, and 9:00 should be B (1.0); 3:00, 7:00, and 11:00 should be A (0.0).
+	for name, pt := range map[string][2]float64{
+		"1:00": {0.7, 0.15},
+		"5:00": {0.7, 0.85},
+		"9:00": {0.1, 0.5},
+	} {
+		if got := maskProgress("clock", pt[0], pt[1], 0.5, 0.5, 3); got != 1.0 {
+			t.Errorf("clock:3 %s at p=0.5: got %v, want 1.0", name, got)
 		}
-		if got := maskProgress("clock", pt[0], pt[1], 1.0, 1.0); got != 1.0 {
-			t.Errorf("point %v at p=1: got %v, want 1.0", pt, got)
+	}
+	for name, pt := range map[string][2]float64{
+		"3:00":  {0.9, 0.5},
+		"7:00":  {0.3, 0.85},
+		"11:00": {0.3, 0.15},
+	} {
+		if got := maskProgress("clock", pt[0], pt[1], 0.5, 0.5, 3); got != 0.0 {
+			t.Errorf("clock:3 %s at p=0.5: got %v, want 0.0", name, got)
+		}
+	}
+	// Endpoints and exact center must be 0.0 at p=0 and 1.0 at p=1.
+	for _, spokes := range []int{1, 3} {
+		for _, pt := range [][2]float64{{0.5, 0.5}, {0.5, 0.1}, {0.9, 0.5}, {0.1, 0.5}} {
+			if got := maskProgress("clock", pt[0], pt[1], 0.0, 0.0, spokes); got != 0.0 {
+				t.Errorf("spokes=%d point %v at p=0: got %v, want 0.0", spokes, pt, got)
+			}
+			if got := maskProgress("clock", pt[0], pt[1], 1.0, 1.0, spokes); got != 1.0 {
+				t.Errorf("spokes=%d point %v at p=1: got %v, want 1.0", spokes, pt, got)
+			}
 		}
 	}
 }
