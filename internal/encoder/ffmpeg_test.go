@@ -54,3 +54,18 @@ func TestBuildArgsFastMode(t *testing.T) {
 		})
 	}
 }
+
+func TestFastCodec(t *testing.T) {
+	cases := []struct{ goos, want string }{
+		{"darwin", "h264_videotoolbox"},
+		{"linux", DefaultCodec},
+		{"windows", DefaultCodec},
+	}
+	for _, c := range cases {
+		t.Run(c.goos, func(t *testing.T) {
+			if got := FastCodec(c.goos); got != c.want {
+				t.Fatalf("FastCodec(%q) = %q, want %q", c.goos, got, c.want)
+			}
+		})
+	}
+}

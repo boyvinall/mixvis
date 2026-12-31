@@ -91,7 +91,7 @@ func newApp() *cli.Command {
 			&cli.StringFlag{
 				Name:  "codec",
 				Value: encoder.DefaultCodec,
-				Usage: "video encoder codec (libx264, h264_videotoolbox, h264_nvenc)",
+				Usage: "video encoder codec (libx264, h264_videotoolbox, h264_nvenc); with --fast defaults to h264_videotoolbox on macOS",
 			},
 			&cli.BoolFlag{
 				Name:  "fast",
@@ -117,6 +117,9 @@ func newApp() *cli.Command {
 			duration := cmd.Duration("duration").Seconds()
 			codec := cmd.String("codec")
 			fast := cmd.Bool("fast")
+			if fast && !cmd.IsSet("codec") {
+				codec = encoder.FastCodec(runtime.GOOS)
+			}
 			usePBO := cmd.Bool("pbo")
 			preview := cmd.Bool("preview")
 			softwareTest := cmd.Bool("software-test")

@@ -10,6 +10,15 @@ import (
 // DefaultCodec is the default software H.264 encoder.
 const DefaultCodec = "libx264"
 
+// FastCodec returns the default encoder for --fast renders on the given GOOS:
+// the VideoToolbox hardware encoder on macOS, otherwise DefaultCodec.
+func FastCodec(goos string) string {
+	if goos == "darwin" {
+		return "h264_videotoolbox"
+	}
+	return DefaultCodec
+}
+
 // SupportedCodecs lists the supported FFmpeg video encoder names.
 var SupportedCodecs = []string{
 	"libx264",

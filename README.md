@@ -76,7 +76,7 @@ Keys for the `--preview` window. Audio plays through `ffplay` if it is on `PATH`
 | `--dry-run` | `false` | Validate config and print timeline summary |
 | `--resolution` | *(config)* | Override output resolution as `WxH` (e.g. `320x240`) |
 | `--codec` | `libx264` | Video encoder: `libx264`, `h264_videotoolbox` or `h264_nvenc` (see [Video Codecs](#video-codecs)) |
-| `--fast` | `false` | Quick, lower-quality encode for previews and review clips: `libx264` uses `ultrafast` at CRF 28 (instead of `medium` at CRF 18), audio is 128k AAC (instead of 320k), and `+faststart` is skipped. Hardware codecs use lower-quality settings too |
+| `--fast` | `false` | Quick, lower-quality encode for previews and review clips: `libx264` uses `ultrafast` at CRF 28 (instead of `medium` at CRF 18), audio is 128k AAC (instead of 320k), and `+faststart` is skipped. Hardware codecs use lower-quality settings too. On macOS, `--fast` defaults to `h264_videotoolbox` unless `--codec` is given |
 | `--pbo` | `false` | Read frames back from the GPU asynchronously, overlapping rendering of frame *N* with readback of frame *N−1* instead of stalling on `gl.ReadPixels`. Uses two extra frames of VRAM. Helps most on discrete GPUs; expect little gain on unified-memory machines such as Apple Silicon |
 | `--software-test` | `false` | Render synthetic color ramp to verify FFmpeg encoding |
 
