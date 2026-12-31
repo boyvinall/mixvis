@@ -6,6 +6,8 @@ A YAML-driven Go CLI that renders synced audio-reactive visual videos (`.mp4`) f
 
 [`retro-breaks/mix.yaml`](retro-breaks/mix.yaml) is a complete multi-track example driven by an explicit `timeline[]` of shader, waveform and transition cues. The resulting video is published at <https://youtu.be/UFgX533wJo4>.
 
+![](https://github.com/user-attachments/assets/67dfb1a3-8c7e-49ad-bbc3-b6cf73dbd009)
+
 ## Prerequisites
 
 - **Go** `1.27.1+` (CGo enabled for OpenGL/GLFW)
