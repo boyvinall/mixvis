@@ -2,13 +2,21 @@
 
 A YAML-driven Go CLI that renders synced audio-reactive visual videos (`.mp4`) for DJ mixes using OpenGL 3.3 Core fragment shaders, 10 GPU transitions, cached album-art track cards, and live waveform overlays.
 
+## Example
+
+[`retro-breaks/mix.yaml`](retro-breaks/mix.yaml) is a complete multi-track example driven by an explicit `timeline[]` of shader, waveform and transition cues. The resulting video is published at <https://youtu.be/UFgX533wJo4>.
+
 ## Prerequisites
 
-- **Go** `1.22+` (CGo enabled for OpenGL/GLFW)
-- **FFmpeg** on `PATH` (used for audio decoding and H.264/AAC encoding/muxing)
+- **Go** `1.27.1+` (CGo enabled for OpenGL/GLFW)
+- **ffmpeg** on `PATH` (used for audio decoding and H.264/AAC encoding/muxing)
+- **ffplay** (optional, ships with FFmpeg) for audio in `--preview`; without it the preview is silent
 - **OpenGL / window system:**
   - **macOS:** Xcode Command Line Tools (`xcode-select --install`)
   - **Linux:** `libgl1-mesa-dev` and `xorg-dev` (use `xvfb-run` on headless machines)
+
+> [!NOTE]
+> mixvis has only been tested on macOS so far. The Linux requirements above and the headless/Docker instructions below are untested.
 
 ## Build & Test
 
@@ -22,35 +30,78 @@ make test    # runs go test ./...
 
 ```sh
 # Validate mix.yaml and print the resolved timeline
-./bin/mixvis -dry-run -config mix.yaml
+./bin/mixvis --dry-run --config mix.yaml
 
 # Render a full mix
-./bin/mixvis -config mix.yaml
+./bin/mixvis --config mix.yaml
 
-# Render a 30-second preview starting at 04:17 (257s)
-./bin/mixvis -config mix.yaml -start 257 -duration 30
+# Render a 30-second preview starting at 04:17
+./bin/mixvis --config mix.yaml --start 4m17s --duration 30s
 
-# Use hardware encoding on macOS (Apple Silicon / Intel) + PBO async readback
-./bin/mixvis -config mix.yaml -codec h264_videotoolbox -pbo
+# Open a live preview window instead of encoding (see Preview Controls below)
+./bin/mixvis --config mix.yaml --preview
+
+# Render a quick, lower-quality 30-second clip for review
+./bin/mixvis --config mix.yaml --start 4m17s --duration 30s --fast
+
+# Encode with the macOS hardware encoder (see Video Codecs below)
+./bin/mixvis --config mix.yaml --codec h264_videotoolbox
+
+# Overlap GPU rendering with frame readback (see --pbo below)
+./bin/mixvis --config mix.yaml --pbo
 
 # Software-only encoder smoke test (no OpenGL context required)
-./bin/mixvis -software-test -config mix.yaml
+./bin/mixvis --software-test --config mix.yaml
 ```
+
+### Preview Controls
+
+Keys for the `--preview` window. Audio plays through `ffplay` if it is on `PATH`; otherwise the preview runs silently.
+
+| Key | Action |
+| --- | --- |
+| `j` / `k` | Jump to the next / previous shader transition (lands 2 s before it begins) |
+| `<left>` / `<right>` | Seek back / forward 10 s |
+| `<space>` | Pause / resume |
+| `<esc>` / `q` | Quit |
 
 ### CLI Flags
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `-config` | `mix.yaml` | Path to declarative mix YAML file |
-| `-dry-run` | `false` | Validate config and print timeline summary |
-| `-start` | `0` | Preview start offset in seconds |
-| `-duration` | `0` | Preview duration in seconds (`0` = full mix) |
-| `-resolution` | *(config)* | Override output resolution as `WxH` (e.g. `320x240`) |
-| `-codec` | `libx264` | Video codec: `libx264`, `h264_videotoolbox`, or `h264_nvenc` |
-| `-pbo` | `false` | Double-buffered PBO async readback: overlaps GPU rendering of frame *N* with CPU readback of frame *N−1* to avoid stalling on `gl.ReadPixels` (uses 2 extra frames of VRAM; usually helps more on discrete GPUs than unified memory like Apple Silicon) |
-| `-software-test` | `false` | Render synthetic color ramp to verify FFmpeg encoding |
+| `--config` | `mix.yaml` | Path to declarative mix YAML file |
+| `--preview` | `false` | Show a live OpenGL preview window instead of encoding a video file |
+| `--start` | `0` | Start of the slice to render, as a duration with a unit (e.g. `90s`, `2m26s`) |
+| `--duration` | `0` | Length of the slice to render, as a duration with a unit (e.g. `15s`, `1m`; `0` = to the end of the mix) |
+| `--dry-run` | `false` | Validate config and print timeline summary |
+| `--resolution` | *(config)* | Override output resolution as `WxH` (e.g. `320x240`) |
+| `--codec` | `libx264` | Video encoder: `libx264`, `h264_videotoolbox` or `h264_nvenc` (see [Video Codecs](#video-codecs)) |
+| `--fast` | `false` | Quick, lower-quality encode for previews and review clips: `libx264` uses `ultrafast` at CRF 28 (instead of `medium` at CRF 18), audio is 128k AAC (instead of 320k), and `+faststart` is skipped. Hardware codecs use lower-quality settings too |
+| `--pbo` | `false` | Read frames back from the GPU asynchronously, overlapping rendering of frame *N* with readback of frame *N−1* instead of stalling on `gl.ReadPixels`. Uses two extra frames of VRAM. Helps most on discrete GPUs; expect little gain on unified-memory machines such as Apple Silicon |
+| `--software-test` | `false` | Render synthetic color ramp to verify FFmpeg encoding |
+
+### Video Codecs
+
+| Codec | Encoder | Requires | Trade-offs |
+| --- | --- | --- | --- |
+| `libx264` (default) | Software (CPU) | Any `ffmpeg` build | Best quality for a given file size, with CRF quality control. Slowest. |
+| `h264_videotoolbox` | Apple hardware encoder | macOS | Much faster and light on CPU. Fixed quality setting, and larger files for similar quality. |
+| `h264_nvenc` | NVIDIA hardware encoder | NVIDIA GPU and an `ffmpeg` build with NVENC | Much faster and light on CPU. Quality and file size trade-offs are similar to VideoToolbox. |
+
+`libx264` is the default because it runs wherever `ffmpeg` does and gives the best quality per file size, which suits a final render. Use a hardware codec when iterating or when render time matters more than file size. `--fast` lowers the quality of every codec.
+
+### Shell Completion
+
+```sh
+source <(mixvis completion bash)   # ~/.bashrc
+source <(mixvis completion zsh)    # ~/.zshrc
+```
+
+`fish` and `powershell` are also supported (`mixvis completion fish|powershell`).
 
 ## Configuration (`mix.yaml`)
+
+Relative paths in the YAML (`audio`, `output`, `font_path`, `art`, `shader`, `image`) are resolved against the directory containing the YAML file, not the current working directory. Absolute paths are used as-is. A `shader` that isn't found on disk falls back to the built-in shader of the same file name.
 
 ```yaml
 mix:
@@ -158,11 +209,45 @@ uniform sampler2D uImage;     // optional YAML image: texture (texture unit 3)
 uniform float uHasImage;      // 1.0 when uImage is bound, else 0.0
 ```
 
+## Waveform Styles
+
+The overlay draws a live audio-reactive waveform in one of five styles, or `none` to hide it. Set a default with `overlay.waveform_style`, rotate through a pool with `overlay.waveform_styles` and `waveform_change_interval`, or override it per track or timeline cue with `waveform_style`. When the style changes, the old and new waveforms are blended using that cue's `transition`.
+
+| Style | Description |
+| --- | --- |
+| `mirrored_bars` (default) | Scrolling history of recent loudness, mirrored left and right from the centre and coloured by frequency band |
+| `line` | Smooth mirrored envelope outline with a translucent fill |
+| `bars` | Single-sided bars that follow the waveform, each with a falling peak cap |
+| `spectrum` | Single-sided bars driven by the frequency spectrum, mirrored so bass sits in the centre and highs at both edges |
+| `circular` | Ring of radial bars around the centre of the frame |
+
+**`mirrored_bars`**
+
+![mirrored_bars](docs/waveforms/mirrored_bars.jpg)
+
+**`line`**
+
+![line](docs/waveforms/line.jpg)
+
+**`bars`**
+
+![bars](docs/waveforms/bars.jpg)
+
+**`spectrum`**
+
+![spectrum](docs/waveforms/spectrum.jpg)
+
+**`circular`**
+
+![circular](docs/waveforms/circular.jpg)
+
+Regenerate the images with `make waveforms`. It renders a short clip per style over a black background and saves a cropped frame to `docs/waveforms/`. It opens an OpenGL window, so it needs the same display access as a normal render. Set `AUDIO=/path/to/file` to use a different source track.
+
 ## Headless Linux / Docker
 
 On servers without an attached display, run under `xvfb-run` so GLFW can acquire an OpenGL 3.3 Core context:
 
 ```sh
 sudo apt-get install -y ffmpeg libgl1-mesa-dev xorg-dev xvfb
-xvfb-run -a -s "-screen 0 1920x1080x24" ./bin/mixvis -config mix.yaml
+xvfb-run -a -s "-screen 0 1920x1080x24" ./bin/mixvis --config mix.yaml
 ```
