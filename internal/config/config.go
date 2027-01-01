@@ -278,6 +278,8 @@ var DefaultEnergeticShaders = []string{
 	"pulsing_checkerboard.frag",
 	"prism_rings.frag",
 	"rave_eye.frag",
+	"acid_smiley.frag",
+	"speaker_wall.frag",
 }
 
 // ResolveWaveformStyle returns the waveform style active at timestamp t (in seconds).
