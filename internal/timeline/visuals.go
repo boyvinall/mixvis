@@ -195,7 +195,7 @@ func PlanVisuals(tracks []config.Track, frames []audio.FrameData, fps int, cfg c
 		return pool[0]
 	}
 
-	transitions := []string{"dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds"}
+	transitions := []string{"dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds", "clock"}
 	transIdx := 0
 
 	var out []config.Track

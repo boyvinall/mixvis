@@ -111,7 +111,7 @@ type TimelineEvent struct {
 	Shader             string        `yaml:"shader"`              // Optional shader path or embedded name
 	Image              string        `yaml:"image"`               // Optional image path bound to uImage
 	WaveformStyle      string        `yaml:"waveform_style"`      // Optional waveform style change at this timestamp
-	Transition         string        `yaml:"transition"`          // dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, or blinds
+	Transition         string        `yaml:"transition"`          // dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, blinds, or clock (optionally clock:N)
 	TransitionDuration float64       `yaml:"transition_duration"` // Seconds starting at start
 	Params             *ShaderParams `yaml:"params"`              // Optional per-cue shader parameter overrides
 	StartSec           float64       `yaml:"-"`                   // Parsed timestamp in seconds
@@ -186,6 +186,31 @@ func isValidWaveformStyle(style string) bool {
 	default:
 		return false
 	}
+}
+
+// MaxClockSpokes is the maximum spoke count supported by a "clock:N" transition specifier.
+const MaxClockSpokes = 32
+
+// ParseTransition parses a transition specifier (e.g. "clock" or "clock:3") into its
+// base mode name and optional parameter count (default 1).
+func ParseTransition(spec string) (mode string, count int, err error) {
+	base, rawArg, hasArg := strings.Cut(spec, ":")
+	switch base {
+	case "dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds", "clock":
+	default:
+		return "", 0, fmt.Errorf("transition %q must be dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, blinds, or clock (optionally clock:N)", spec)
+	}
+	if !hasArg {
+		return base, 1, nil
+	}
+	if base != "clock" {
+		return "", 0, fmt.Errorf("transition %q: count suffix is only supported for clock", spec)
+	}
+	n, convErr := strconv.Atoi(rawArg)
+	if convErr != nil || n < 1 || n > MaxClockSpokes {
+		return "", 0, fmt.Errorf("transition %q: spoke count must be an integer between 1 and %d", spec, MaxClockSpokes)
+	}
+	return base, n, nil
 }
 
 // Default visual variation settings.
@@ -476,10 +501,8 @@ func validate(cfg *Config) error {
 		return err
 	}
 	for i, tr := range cfg.Tracks {
-		switch tr.Transition {
-		case "dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds":
-		default:
-			return fmt.Errorf("track %d (%q): transition %q must be dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, or blinds", i, tr.Title, tr.Transition)
+		if _, _, err := ParseTransition(tr.Transition); err != nil {
+			return fmt.Errorf("track %d (%q): %w", i, tr.Title, err)
 		}
 		if tr.WaveformStyle != "" && !isValidWaveformStyle(tr.WaveformStyle) {
 			return fmt.Errorf("track %d (%q): waveform_style %q must be mirrored_bars, line, bars, circular, spectrum, or none", i, tr.Title, tr.WaveformStyle)
@@ -500,10 +523,8 @@ func validate(cfg *Config) error {
 		}
 	}
 	for i, ev := range cfg.Timeline {
-		switch ev.Transition {
-		case "dissolve", "noise_dissolve", "radial", "wipe", "wipe_vertical", "wipe_diagonal", "zoom_blur", "pixelate", "swirl", "blinds":
-		default:
-			return fmt.Errorf("timeline[%d]: transition %q must be dissolve, noise_dissolve, radial, wipe, wipe_vertical, wipe_diagonal, zoom_blur, pixelate, swirl, or blinds", i, ev.Transition)
+		if _, _, err := ParseTransition(ev.Transition); err != nil {
+			return fmt.Errorf("timeline[%d]: %w", i, err)
 		}
 		if ev.WaveformStyle != "" && !isValidWaveformStyle(ev.WaveformStyle) {
 			return fmt.Errorf("timeline[%d]: waveform_style %q must be mirrored_bars, line, bars, circular, spectrum, or none", i, ev.WaveformStyle)

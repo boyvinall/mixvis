@@ -1,19 +1,27 @@
 package overlay
 
-import "math"
+import (
+	"math"
+
+	"mixvis/internal/config"
+)
 
 const tau = 2.0 * math.Pi
 
 // blendWaveformBuffers blends two transparent premultiplied RGBA waveform layers
 // (bufA -> bufB) onto dst using the same transition math as shaders/dissolve.frag.
 func blendWaveformBuffers(dst, bufA, bufB []byte, w, h int, mode string, p float64) {
+	baseMode, count, err := config.ParseTransition(mode)
+	if err != nil {
+		baseMode, count = mode, 1
+	}
 	p = clamp01(p)
 	baseT := smoothstep(0, 1, p)
 	invW := 1.0 / float64(w)
 	invH := 1.0 / float64(h)
 	mid := math.Sin(p * math.Pi)
 
-	switch mode {
+	switch baseMode {
 	case "zoom_blur":
 		for y := 0; y < h; y++ {
 			uvY := (float64(y) + 0.5) * invH
@@ -121,7 +129,7 @@ func blendWaveformBuffers(dst, bufA, bufB []byte, w, h int, mode string, p float
 					continue
 				}
 				uvX := (float64(x) + 0.5) * invW
-				t := maskProgress(mode, uvX, uvY, p, baseT)
+				t := maskProgress(baseMode, uvX, uvY, p, baseT, count)
 				compositePremulMix(
 					dst, o,
 					float64(bufA[o+0]), float64(bufA[o+1]), float64(bufA[o+2]), aa,
@@ -155,7 +163,7 @@ func samplePremul(buf []byte, w, h int, uvX, uvY float64) (r, g, b, a float64) {
 	return float64(buf[o+0]), float64(buf[o+1]), float64(buf[o+2]), float64(buf[o+3])
 }
 
-func maskProgress(mode string, uvX, uvY, p, baseT float64) float64 {
+func maskProgress(mode string, uvX, uvY, p, baseT float64, count int) float64 {
 	switch mode {
 	case "noise_dissolve":
 		n := valueNoise2D(uvX*10.0, uvY*10.0)*0.65 + valueNoise2D(uvX*28.0, uvY*28.0)*0.35
@@ -179,6 +187,19 @@ func maskProgress(mode string, uvX, uvY, p, baseT float64) float64 {
 		slat := uvY*8.0 - math.Floor(uvY*8.0)
 		const edge = 0.08
 		return smoothstep(slat-edge, slat+edge, p*(1.0+2.0*edge)-edge)
+	case "clock":
+		dx, dy := uvX-0.5, uvY-0.5
+		angle := 0.0
+		if dx != 0 || dy != 0 {
+			angle = fract(math.Atan2(dx, -dy)/tau + 1.0)
+		}
+		spokes := float64(count)
+		if spokes < 1 {
+			spokes = 1
+		}
+		sector := fract(angle * spokes)
+		edge := math.Min(0.02*spokes, 0.15)
+		return smoothstep(sector-edge, sector+edge, p*(1.0+2.0*edge)-edge)
 	default:
 		return baseT
 	}

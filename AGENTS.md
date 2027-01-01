@@ -125,7 +125,7 @@ Every track fragment shader receives:
 `shaders/dissolve.frag` receives:
 - `uniform sampler2D uTexA;`, `uTexB;`
 - `uniform float uProgress;` (`0..1`)
-- `uniform int uMode;` (`0` dissolve, `1` noise_dissolve, `2` radial, `3` wipe, `4` wipe_vertical, `5` wipe_diagonal, `6` zoom_blur, `7` pixelate, `8` swirl, `9` blinds)
+- `uniform int uMode;` (`0` dissolve, `1` noise_dissolve, `2` radial, `3` wipe, `4` wipe_vertical, `5` wipe_diagonal, `6` zoom_blur, `7` pixelate, `8` swirl, `9` blinds, `10` clock)
 - `uniform float uVignette;` (`0..1`, edge-softening vignette applied after blending)
 
 ## Build, Lint, Test & Run Commands

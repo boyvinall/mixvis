@@ -344,6 +344,7 @@ func (r *Renderer) renderToOut(state timeline.State, timeSec float64, af audio.F
 		texB     = r.fboA.tex
 		progress float32
 		mode     int32
+		count    int32 = 1
 	)
 	if state.InTransition && state.Next != nil {
 		nextProg, ok := r.programs[state.Next.Shader]
@@ -360,7 +361,7 @@ func (r *Renderer) renderToOut(state timeline.State, timeSec float64, af audio.F
 		r.renderShaderPass(r.fboB.id, nextProg, nu, state.Next.Image, r.fboPrevB.tex)
 		texB = r.fboB.tex
 		progress = float32(state.TransitionProgress)
-		mode = transitionMode(state.TransitionMode)
+		mode, count = transitionModeAndCount(state.TransitionMode)
 		if nextProg.uPrevFrame >= 0 {
 			r.copyFBO(r.fboB.id, r.fboPrevB.id)
 		}
@@ -392,6 +393,9 @@ func (r *Renderer) renderToOut(state timeline.State, timeSec float64, af audio.F
 	}
 	if r.dissolve.uMode >= 0 {
 		gl.Uniform1i(r.dissolve.uMode, mode)
+	}
+	if r.dissolve.uCount >= 0 {
+		gl.Uniform1i(r.dissolve.uCount, count)
 	}
 	if r.dissolve.uVignette >= 0 {
 		gl.Uniform1f(r.dissolve.uVignette, evolvingVignette(r.vignette, timeSec))

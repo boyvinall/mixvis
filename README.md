@@ -144,7 +144,7 @@ tracks:
     shader: "neon_grid.frag"
     # image: "./logo.png"           # optional image texture bound to uImage
     # waveform_style: "circular"    # optional per-track waveform override
-    transition: "dissolve"          # dissolve | noise_dissolve | radial | wipe | wipe_vertical | wipe_diagonal | zoom_blur | pixelate | swirl | blinds
+    transition: "dissolve"          # dissolve | noise_dissolve | radial | wipe | wipe_vertical | wipe_diagonal | zoom_blur | pixelate | swirl | blinds | clock
     transition_duration: 6.0        # seconds leading UP TO start
     # params:                       # optional per-track overrides for uParam1..3
     #   param2:
@@ -187,7 +187,7 @@ Timestamps accept `SS`, `MM:SS`, or `HH:MM:SS` (with optional fractional seconds
 
 All transitions are GPU-composited with a single Y-flip and optional breathing vignette:
 
-`dissolve` · `noise_dissolve` · `radial` · `wipe` · `wipe_vertical` · `wipe_diagonal` · `zoom_blur` · `pixelate` · `swirl` · `blinds`
+`dissolve` · `noise_dissolve` · `radial` · `wipe` · `wipe_vertical` · `wipe_diagonal` · `zoom_blur` · `pixelate` · `swirl` · `blinds` · `clock` (`clock:N` for `1..32` spokes, e.g. `clock:3`)
 
 See [shaders/README.md](shaders/README.md#transitions-dissolvefrag) for descriptions of each mode.
 

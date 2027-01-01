@@ -6,7 +6,8 @@ out vec4 FragColor;
 uniform sampler2D uTexA;
 uniform sampler2D uTexB;
 uniform float     uProgress; // 0.0 = full A, 1.0 = full B
-uniform int       uMode;     // 0=dissolve, 1=noise_dissolve, 2=radial, 3=wipe, 4=wipe_vertical, 5=wipe_diagonal, 6=zoom_blur, 7=pixelate, 8=swirl, 9=blinds
+uniform int       uMode;     // 0=dissolve, 1=noise_dissolve, 2=radial, 3=wipe, 4=wipe_vertical, 5=wipe_diagonal, 6=zoom_blur, 7=pixelate, 8=swirl, 9=blinds, 10=clock
+uniform int       uCount;    // Optional parameter for modes like clock (number of spokes, default 1)
 uniform float     uVignette; // 0.0 = off, 1.0 = strong soft edge darkening
 
 const float TAU = 6.28318530718;
@@ -109,6 +110,14 @@ void main() {
         float slat = fract(uv.y * 8.0);
         float edge = 0.08;
         t = smoothstep(slat - edge, slat + edge, p * (1.0 + 2.0 * edge) - edge);
+    } else if (uMode == 10) {
+        // Clockwise radial sweep starting from 12 o'clock (top-center; uv.y=1 is top in output).
+        vec2 d = uv - vec2(0.5);
+        float angle = (dot(d, d) > 0.0) ? fract(atan(d.x, d.y) / TAU + 1.0) : 0.0;
+        float spokes = max(1.0, float(uCount));
+        float sector = fract(angle * spokes);
+        float edge = min(0.02 * spokes, 0.15);
+        t = smoothstep(sector - edge, sector + edge, p * (1.0 + 2.0 * edge) - edge);
     }
 
     vec4 col = mix(colA, colB, t);
