@@ -59,6 +59,8 @@ Every track shader receives:
 | `pulsing_checkerboard.frag` | ![pulsing_checkerboard](previews/pulsing_checkerboard.jpg) | Energetic | Rotation speed | Checkerboard density / scale | Palette shift (monochrome ↔ neon duotone) |
 | `prism_rings.frag` | ![prism_rings](previews/prism_rings.jpg) | Energetic | Horizon tilt angle | Ring density & travel speed | Rainbow spectrum phase offset |
 | `rave_eye.frag` | ![rave_eye](previews/rave_eye.jpg) | Energetic | Blink rate / speed | Iris spiral twist & detail intensity | Rave palette shift (acid cyan/magenta/lime ↔ hot pink/gold/UV violet) |
+| `acid_smiley.frag` | ![acid_smiley](previews/acid_smiley.jpg) | Energetic | Sunburst ray count & rotation speed | Acid melt / drip wobble intensity | Palette shift (acid yellow/magenta/black ↔ UV lime/cyan/violet) |
+| `speaker_wall.frag` | ![speaker_wall](previews/speaker_wall.jpg) | Energetic | Stack grid density / zoom | Bass cone excursion & cabinet shake intensity | LED VU & UV rim palette (amber/red/green ↔ acid cyan/magenta/lime) |
 | `aurora_nebula.frag` | ![aurora_nebula](previews/aurora_nebula.jpg) | Calm | Nebula warp intensity | Aurora curtain spread | Color balance (emerald ↔ violet) |
 | `metaballs.frag` | ![metaballs](previews/metaballs.jpg) | Calm | Blob radius scale | Orbit spread | Palette phase offset |
 | `starfield.frag` | ![starfield](previews/starfield.jpg) | Calm | Warp speed multiplier | Camera roll rate | Streak intensity |
